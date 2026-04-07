@@ -63,59 +63,19 @@ class LocalCeleryQueue(BaseStashQueue):
 
     @cached_property
     def wdir(self) -> str:
-        assert self.repo.tmp_dir is not None
-        return os.path.join(self.repo.tmp_dir, EXEC_TMP_DIR, self.CELERY_DIR)
+        pass
 
     @cached_property
     def celery(self) -> "FSApp":
-        from kombu.transport.filesystem import Channel
-
-        # related to https://github.com/treeverse/dvc-task/issues/61
-        Channel.QoS.restore_at_shutdown = False
-
-        from dvc_task.app import FSApp
-
-        app = FSApp(
-            "dvc-exp-local",
-            wdir=self.wdir,
-            mkdir=True,
-            include=["dvc.repo.experiments.queue.tasks", "dvc_task.proc.tasks"],
-        )
-        app.conf.update({"task_acks_late": True, "result_expires": None})
-        return app
+        pass
 
     @cached_property
     def proc(self) -> "ProcessManager":
-        from dvc_task.proc.manager import ProcessManager
-
-        return ProcessManager(self.pid_dir)
+        pass
 
     @cached_property
     def worker(self) -> "TemporaryWorker":
-        from dvc_task.worker import TemporaryWorker
-
-        # NOTE: Use thread pool with concurrency 1 and disabled prefetch.
-        # Worker scaling should be handled by running additional workers,
-        # rather than increasing pool concurrency.
-        #
-        # We use "threads" over "solo" (inline single-threaded) execution so
-        # that we still have access to the control/broadcast API (which
-        # requires a separate message handling thread in the worker).
-        #
-        # Disabled prefetch ensures that each worker will can only schedule and
-        # execute up to one experiment at a time (and a worker cannot prefetch
-        # additional experiments from the queue).
-        return TemporaryWorker(
-            self.celery,
-            pool="threads",
-            concurrency=1,
-            prefetch_multiplier=1,
-            without_heartbeat=True,
-            without_mingle=True,
-            without_gossip=True,
-            timeout=10,
-            loglevel="debug" if logger.getEffectiveLevel() <= logging.DEBUG else "info",
-        )
+        pass
 
     def _spawn_worker(self, num: int = 1):
         """spawn one single worker to process to queued tasks.

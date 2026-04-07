@@ -56,13 +56,7 @@ def get_exp_rwlock(
 def unlocked_repo(f):
     @wraps(f)
     def wrapper(exp, *args, **kwargs):
-        exp.repo.lock.unlock()
-        exp.repo._reset()
-        try:
-            ret = f(exp, *args, **kwargs)
-        finally:
-            exp.repo.lock.lock()
-        return ret
+        pass
 
     return wrapper
 
@@ -165,10 +159,7 @@ def push_refspec(
 
 def remote_exp_refs(scm: "Git", url: str) -> Generator[ExpRefInfo, None, None]:
     """Iterate over all remote experiment refs."""
-    for ref in iter_remote_refs(scm, url, base=EXPS_NAMESPACE):
-        if _ignore_ref(ref):
-            continue
-        yield ExpRefInfo.from_ref(ref)
+    pass
 
 
 def exp_refs_by_names(
@@ -188,11 +179,7 @@ def remote_exp_refs_by_baseline(
     scm: "Git", url: str, rev: str
 ) -> Generator[ExpRefInfo, None, None]:
     """Iterate over all remote experiment refs with the specified baseline."""
-    ref_info = ExpRefInfo(baseline_sha=rev)
-    for ref in iter_remote_refs(scm, url, base=str(ref_info)):
-        if _ignore_ref(ref):
-            continue
-        yield ExpRefInfo.from_ref(ref)
+    pass
 
 
 def exp_commits(

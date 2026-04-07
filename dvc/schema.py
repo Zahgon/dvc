@@ -98,10 +98,7 @@ STAGE_DEFINITION = {
 
 def either_or(primary, fallback, fallback_includes=None):
     def validator(data):
-        schema = primary
-        if isinstance(data, Mapping) and set(fallback_includes or []) & data.keys():
-            schema = fallback
-        return vol.Schema(schema)(data)
+        pass
 
     return validator
 

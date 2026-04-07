@@ -131,18 +131,7 @@ class Config(dict):
 
     @cached_property
     def files(self) -> dict[str, str]:
-        files = {
-            level: os.path.join(self.get_dir(level), self.CONFIG)
-            for level in ("system", "global")
-        }
-
-        if self.dvc_dir is not None:
-            files["repo"] = self.fs.join(self.dvc_dir, self.CONFIG)
-
-        if self.local_dvc_dir is not None:
-            files["local"] = self.wfs.join(self.local_dvc_dir, self.CONFIG_LOCAL)
-
-        return files
+        pass
 
     @staticmethod
     def init(dvc_dir):
@@ -287,28 +276,7 @@ class Config(dict):
 
     @staticmethod
     def _to_relpath(conf_dir, path):
-        from dvc.fs import localfs
-        from dvc.utils import relpath
-
-        from .config_schema import ExpPath, RelPath
-
-        if re.match(r"\w+://", path):
-            return path
-
-        if isinstance(path, ExpPath):
-            return path.def_path
-
-        if os.path.expanduser(path) != path:
-            return localfs.as_posix(path)
-
-        if os.name == "nt" and posixpath.isabs(path) and ntpath.sep not in path:
-            return path
-
-        if isinstance(path, RelPath) or not os.path.isabs(path):
-            path = relpath(path, conf_dir)
-            return localfs.as_posix(path)
-
-        return path
+        pass
 
     @staticmethod
     def _save_paths(conf, filename):

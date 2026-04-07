@@ -52,10 +52,7 @@ def dict_sha256(d, **kwargs):
 
 
 def _split(list_to_split, chunk_size):
-    return [
-        list_to_split[i : i + chunk_size]
-        for i in range(0, len(list_to_split), chunk_size)
-    ]
+    pass
 
 
 # NOTE: Check if we are in a bundle
@@ -383,17 +380,7 @@ def glob_targets(targets, glob=True, recursive=True):
 
 def error_handler(func):
     def wrapper(*args, **kwargs):
-        onerror = kwargs.get("onerror")
-        result = {}
-
-        try:
-            vals = func(*args, **kwargs)
-            if vals:
-                result["data"] = vals
-        except Exception as e:  # noqa: BLE001
-            if onerror is not None:
-                onerror(result, e, **kwargs)
-        return result
+        pass
 
     return wrapper
 

@@ -49,16 +49,16 @@ def _get_dataset_info(
 
 
 def default_str(v) -> str:
-    return default_if_none("")(v)
+    pass
 
 
 def to_datetime(d: Union[str, datetime]) -> datetime:
-    return datetime.fromisoformat(d) if isinstance(d, str) else d
+    pass
 
 
 def ensure(cls):
     def inner(v):
-        return cls.from_dict(v) if isinstance(v, dict) else v
+        pass
 
     return inner
 
@@ -66,12 +66,10 @@ def ensure(cls):
 class SerDe:
     def to_dict(self: AttrsInstance) -> dict[str, Any]:
         def filter_defaults(attr: Attribute, v: Any):
-            if attr.metadata.get("exclude_falsy", False) and not v:
-                return False
-            return attr.default != v
+            pass
 
         def value_serializer(_inst, _field, v):
-            return v.isoformat() if isinstance(v, datetime) else v
+            pass
 
         return asdict(self, filter=filter_defaults, value_serializer=value_serializer)
 
@@ -170,18 +168,11 @@ class DatachainDataset:
 
     @property
     def pinned(self) -> bool:
-        return self.name_version[1] is not None
+        pass
 
     @property
     def name_version(self) -> tuple[str, Optional[int]]:
-        url = urlparse(self.spec.url)
-        path = url.netloc + url.path
-        parts = path.split("@v")
-        assert parts
-
-        name = parts[0]
-        version = int(parts[1]) if len(parts) > 1 else None
-        return name, version
+        pass
 
     def update(
         self,
@@ -270,30 +261,15 @@ class Datasets(Mapping[str, Dataset]):
 
     @cached_property
     def _spec(self) -> dict[str, tuple[str, dict[str, Any]]]:
-        return {
-            dataset["name"]: (path, dataset)
-            for path, datasets in self.repo.index._datasets.items()
-            for dataset in datasets
-        }
+        pass
 
     @cached_property
     def _lock(self) -> dict[str, Optional[dict[str, Any]]]:
-        datasets_lock = self.repo.index._datasets_lock
-
-        def find(path, name) -> Optional[dict[str, Any]]:
-            # only look for `name` in the lock file next to the
-            # corresponding `dvc.yaml` file
-            lock = datasets_lock.get(path, [])
-            return next((dataset for dataset in lock if dataset["name"] == name), None)
-
-        return {ds["name"]: find(path, name) for name, (path, ds) in self._spec.items()}
+        pass
 
     @cached_property
     def _datasets(self) -> dict[str, Dataset]:
-        return {
-            name: self._build_dataset(path, spec, self._lock[name])
-            for name, (path, spec) in self._spec.items()
-        }
+        pass
 
     def _reset(self) -> None:
         self.__dict__.pop("_spec", None)

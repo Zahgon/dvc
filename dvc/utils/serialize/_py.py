@@ -16,26 +16,17 @@ class PythonFileCorruptedError(ParseError):
 
 
 def load_py(path, fs=None, **kwargs):
-    return _load_data(path, parser=parse_py, fs=fs, **kwargs)
+    pass
 
 
 def parse_py(text, path):
     """Parses text from .py file into Python structure."""
-    with reraise(SyntaxError, PythonFileCorruptedError(path)):
-        tree = ast.parse(text, filename=path)
-
-    return _ast_tree_to_dict(tree)
+    pass
 
 
 def parse_py_for_update(text, path):
     """Parses text into dict for update params."""
-    with reraise(SyntaxError, PythonFileCorruptedError(path)):
-        tree = ast.parse(text, filename=path)
-
-    result = _ast_tree_to_dict(tree)
-    result.update({_PARAMS_KEY: _ast_tree_to_dict(tree, lineno=True)})
-    result.update({_PARAMS_TEXT_KEY: text})
-    return result
+    pass
 
 
 def _dump(data, stream):
@@ -76,13 +67,12 @@ def _dump(data, stream):
 
 
 def dump_py(path, data, fs=None):
-    return _dump_data(path, data, dumper=_dump, fs=fs)
+    pass
 
 
 @contextmanager
 def modify_py(path, fs=None):
-    with _modify_data(path, parse_py_for_update, _dump, fs=fs) as d:
-        yield d
+    pass
 
 
 def _ast_tree_to_dict(tree, only_self_params=False, lineno=False):
@@ -93,68 +83,12 @@ def _ast_tree_to_dict(tree, only_self_params=False, lineno=False):
     :param lineno: add params line number (needed for update)
     :return:
     """
-    result = {}
-    for _body in tree.body:
-        try:
-            if isinstance(_body, (ast.Assign, ast.AnnAssign)):
-                result.update(_ast_assign_to_dict(_body, only_self_params, lineno))
-            elif isinstance(_body, ast.ClassDef):
-                result.update({_body.name: _ast_tree_to_dict(_body, lineno=lineno)})
-            elif isinstance(_body, ast.FunctionDef) and _body.name == "__init__":
-                result.update(
-                    _ast_tree_to_dict(_body, only_self_params=True, lineno=lineno)
-                )
-        except ValueError:
-            continue
-        except AttributeError:
-            continue
-    return result
+    pass
 
 
 def _ast_assign_to_dict(assign, only_self_params=False, lineno=False):  # noqa: PLR0912
-    result = {}
-
-    if isinstance(assign, ast.AnnAssign):
-        name = _get_ast_name(assign.target, only_self_params)
-    elif len(assign.targets) == 1:
-        name = _get_ast_name(assign.targets[0], only_self_params)
-    else:
-        raise AttributeError
-
-    value: Any
-    if isinstance(assign.value, ast.Dict):
-        value = {}
-        for key, val in zip(assign.value.keys, assign.value.values):
-            if lineno:
-                value[ast.literal_eval(key)] = {  # type: ignore[arg-type]
-                    "lineno": assign.lineno - 1,
-                    "value": ast.literal_eval(val),
-                }
-            else:
-                v = ast.literal_eval(val)
-                value[ast.literal_eval(key)] = v  # type: ignore[arg-type]
-    elif isinstance(assign.value, ast.List):
-        value = [ast.literal_eval(val) for val in assign.value.elts]
-    elif isinstance(assign.value, ast.Set):
-        values = [ast.literal_eval(val) for val in assign.value.elts]
-        value = set(values)
-    elif isinstance(assign.value, ast.Tuple):
-        values = [ast.literal_eval(val) for val in assign.value.elts]
-        value = tuple(values)
-    else:
-        value = ast.literal_eval(assign.value)
-
-    if lineno and not isinstance(assign.value, ast.Dict):
-        result[name] = {"lineno": assign.lineno - 1, "value": value}
-    else:
-        result[name] = value
-
-    return result
+    pass
 
 
 def _get_ast_name(target, only_self_params=False):
-    if hasattr(target, "id") and not only_self_params:
-        return target.id
-    if hasattr(target, "attr") and target.value.id == "self":
-        return target.attr
-    raise AttributeError
+    pass

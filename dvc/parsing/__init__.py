@@ -101,13 +101,11 @@ def check_syntax_errors(
 
 
 def is_map_or_seq(data: Any) -> bool:
-    _is_map_or_seq = isa(Mapping, Sequence)
-    return not isinstance(data, str) and _is_map_or_seq(data)
+    pass
 
 
 def split_group_name(name: str) -> tuple[str, Optional[str]]:
-    group, *keys = name.rsplit(JOIN, maxsplit=1)
-    return group, first(keys)
+    pass
 
 
 def check_interpolations(data: "DictStrAny", where: str, path: str):
@@ -126,12 +124,7 @@ Definition = Union["ForeachDefinition", "EntryDefinition", "MatrixDefinition"]
 def make_definition(
     resolver: "DataResolver", name: str, definition: "DictStrAny", **kwargs
 ) -> Definition:
-    args = resolver, resolver.context, name, definition
-    if MATRIX_KWD in definition:
-        return MatrixDefinition(*args, **kwargs)
-    if FOREACH_KWD in definition:
-        return ForeachDefinition(*args, **kwargs)
-    return EntryDefinition(*args, **kwargs)
+    pass
 
 
 class DataResolver:
@@ -192,21 +185,7 @@ class DataResolver:
         ]
 
     def resolve_one(self, name: str):
-        group, key = split_group_name(name)
-
-        if not self._has_group_and_key(group, key):
-            raise EntryNotFound(f"Could not find '{name}'")
-
-        # all of the checks for `key` not being None for
-        # `ForeachDefinition`/`MatrixDefinition`
-        # and/or `group` not existing in the `interim`, etc. should be
-        # handled by the `self.has_key()` above.
-        definition = self.definitions[group]
-        if isinstance(definition, EntryDefinition):
-            return definition.resolve()
-
-        assert key
-        return definition.resolve_one(key)
+        pass
 
     def resolve(self):
         """Used for testing purposes, otherwise use resolve_one()."""
@@ -218,35 +197,25 @@ class DataResolver:
     # one-by-one.
 
     def resolve_artifacts(self) -> dict[str, Optional[dict[str, Any]]]:
-        d: dict[str, Optional[dict[str, Any]]] = {}
-        for item in self.artifacts:
-            d.update(item.resolve())
-        return d
+        pass
 
     def resolve_datasets(self) -> list[dict[str, Any]]:
-        return [item.resolve() for item in self.datasets]
+        pass
 
     def resolve_metrics(self) -> list[str]:
-        return [item.resolve() for item in self.metrics]
+        pass
 
     def resolve_params(self) -> list[str]:
-        return [item.resolve() for item in self.params]
+        pass
 
     def resolve_plots(self) -> list[Any]:
-        return [item.resolve() for item in self.plots]
+        pass
 
     def has_key(self, key: str):
-        return self._has_group_and_key(*split_group_name(key))
+        pass
 
     def _has_group_and_key(self, group: str, key: Optional[str] = None):
-        try:
-            definition = self.definitions[group]
-        except KeyError:
-            return False
-
-        if not isinstance(definition, (ForeachDefinition, MatrixDefinition)):
-            return key is None
-        return key is not None and definition.has_member(key)
+        pass
 
     @collecting
     def get_keys(self):
@@ -384,118 +353,46 @@ class ForeachDefinition:
     @cached_property
     def template(self):
         # optimization: check for syntax errors only once for `foreach` stages
-        check_syntax_errors(self._template, self.name, self.relpath)
-        return self._template
+        pass
 
     @cached_property
     def resolved_iterable(self):
-        return self._resolve_foreach_data()
+        pass
 
     def _resolve_foreach_data(self) -> "SeqOrMap":
-        try:
-            iterable = self.context.resolve(self.foreach_data, unwrap=False)
-        except (ContextError, ParseError) as exc:
-            format_and_raise(exc, f"'{self.where}.{self.name}.foreach'", self.relpath)
-
-        # foreach data can be a resolved dictionary/list.
-        self._check_is_map_or_seq(iterable)
-        # foreach stages will have `item` and `key` added to the context
-        # so, we better warn them if they have them already in the context
-        # from the global vars. We could add them in `set_temporarily`, but
-        # that'd make it display for each iteration.
-        self._warn_if_overwriting(self._inserted_keys(iterable))
-        return iterable
+        pass
 
     def _check_is_map_or_seq(self, iterable):
-        if not is_map_or_seq(iterable):
-            node = iterable.value if isinstance(iterable, Node) else iterable
-            typ = type(node).__name__
-            raise ResolveError(
-                f"failed to resolve '{self.where}.{self.name}.foreach'"
-                f" in '{self.relpath}': expected list/dictionary, got " + typ
-            )
+        pass
 
     def _warn_if_overwriting(self, keys: list[str]):
-        warn_for = [k for k in keys if k in self.context]
-        if warn_for:
-            linking_verb = "is" if len(warn_for) == 1 else "are"
-            logger.warning(
-                (
-                    "%s %s already specified, "
-                    "will be overwritten for stages generated from '%s'"
-                ),
-                " and ".join(warn_for),
-                linking_verb,
-                self.name,
-            )
+        pass
 
     def _inserted_keys(self, iterable) -> list[str]:
-        keys = [self.pair.value]
-        if isinstance(iterable, Mapping):
-            keys.append(self.pair.key)
-        return keys
+        pass
 
     @cached_property
     def normalized_iterable(self):
         """Convert sequence to Mapping with keys normalized."""
-        iterable = self.resolved_iterable
-        if isinstance(iterable, Mapping):
-            return {to_str(k): v for k, v in iterable.items()}
-
-        assert isinstance(iterable, Sequence)
-        if any(map(is_map_or_seq, iterable)):
-            # if the list contains composite data, index are the keys
-            return {to_str(idx): value for idx, value in enumerate(iterable)}
-
-        # for simple lists, eg: ["foo", "bar"],  contents are the key itself
-        return {to_str(value): value for value in iterable}
+        pass
 
     def has_member(self, key: str) -> bool:
-        return key in self.normalized_iterable
+        pass
 
     def get_generated_names(self):
         return list(map(self._generate_name, self.normalized_iterable))
 
     def _generate_name(self, key: str) -> str:
-        return f"{self.name}{JOIN}{key}"
+        pass
 
     def resolve_all(self) -> "DictStrAny":
-        return join(map(self.resolve_one, self.normalized_iterable))
+        pass
 
     def resolve_one(self, key: str) -> "DictStrAny":
-        return self._each_iter(key)
+        pass
 
     def _each_iter(self, key: str) -> "DictStrAny":
-        err_message = f"Could not find '{key}' in foreach group '{self.name}'"
-        with reraise(KeyError, EntryNotFound(err_message)):
-            value = self.normalized_iterable[key]
-
-        # NOTE: we need to use resolved iterable/foreach-data,
-        # not the normalized ones to figure out whether to make item/key
-        # available
-        inserted = self._inserted_keys(self.resolved_iterable)
-        temp_dict = {self.pair.value: value}
-        key_str = self.pair.key
-        if key_str in inserted:
-            temp_dict[key_str] = key
-
-        with self.context.set_temporarily(temp_dict, reserve=True):
-            # optimization: item and key can be removed on __exit__() as they
-            # are top-level values, and are not merged recursively.
-            # This helps us avoid cloning context, which is slower
-            # (increasing the size of the context might increase
-            # the no. of items to be generated which means more cloning,
-            # i.e. quadratic complexity).
-            generated = self._generate_name(key)
-            entry = EntryDefinition(
-                self.resolver, self.context, generated, self.template
-            )
-            try:
-                # optimization: skip checking for syntax errors on each foreach
-                # generated stages. We do it once when accessing template.
-                return entry.resolve_stage(skip_checks=True)
-            except ContextError as exc:
-                format_and_raise(exc, f"stage '{generated}'", self.relpath)
+        pass
 
 
 class MatrixDefinition:
@@ -525,95 +422,40 @@ class MatrixDefinition:
     @cached_property
     def template(self) -> "DictStrAny":
         # optimization: check for syntax errors only once for `matrix` stages
-        check_syntax_errors(self._template, self.name, self.relpath)
-        return self._template
+        pass
 
     @cached_property
     def resolved_iterable(self) -> dict[str, list]:
-        return self._resolve_matrix_data()
+        pass
 
     def _resolve_matrix_data(self) -> dict[str, list]:
-        try:
-            iterable = self.context.resolve(self.matrix_data, unwrap=False)
-        except (ContextError, ParseError) as exc:
-            format_and_raise(exc, f"'{self.where}.{self.name}.matrix'", self.relpath)
-
-        # Matrix entries will have `key` and `item` added to the context.
-        # Warn users if these are already in the context from the global vars.
-        self._warn_if_overwriting([self.pair.key, self.pair.value])
-        return iterable
+        pass
 
     def _warn_if_overwriting(self, keys: list[str]):
-        warn_for = [k for k in keys if k in self.context]
-        if warn_for:
-            linking_verb = "is" if len(warn_for) == 1 else "are"
-            logger.warning(
-                (
-                    "%s %s already specified, "
-                    "will be overwritten for stages generated from '%s'"
-                ),
-                " and ".join(warn_for),
-                linking_verb,
-                self.name,
-            )
+        pass
 
     @cached_property
     def normalized_iterable(self) -> dict[str, "DictStrAny"]:
         """Convert sequence to Mapping with keys normalized."""
-        iterable = self.resolved_iterable
-        assert isinstance(iterable, Mapping)
-
-        ret: dict[str, DictStrAny] = {}
-        matrix = {key: enumerate(v) for key, v in iterable.items()}
-        for combination in product(*matrix.values()):
-            d: DictStrAny = {}
-            fragments: list[str] = []
-            for k, (i, v) in zip(matrix.keys(), combination):
-                d[k] = v
-                fragments.append(f"{k}{i}" if is_map_or_seq(v) else to_str(v))
-
-            key = "-".join(fragments)
-            ret[key] = d
-        return ret
+        pass
 
     def has_member(self, key: str) -> bool:
-        return key in self.normalized_iterable
+        pass
 
     def get_generated_names(self) -> list[str]:
         return list(map(self._generate_name, self.normalized_iterable))
 
     def _generate_name(self, key: str) -> str:
-        return f"{self.name}{JOIN}{key}"
+        pass
 
     def resolve_all(self) -> "DictStrAny":
-        return join(map(self.resolve_one, self.normalized_iterable))
+        pass
 
     def resolve_one(self, key: str) -> "DictStrAny":
-        return self._each_iter(key)
+        pass
 
     def _each_iter(self, key: str) -> "DictStrAny":
-        err_message = f"Could not find '{key}' in matrix group '{self.name}'"
-        with reraise(KeyError, EntryNotFound(err_message)):
-            value = self.normalized_iterable[key]
-
-        temp_dict = {self.pair.key: key, self.pair.value: value}
-        with self.context.set_temporarily(temp_dict, reserve=True):
-            # optimization: item and key can be removed on __exit__() as they
-            # are top-level values, and are not merged recursively.
-            # This helps us avoid cloning context, which is slower
-            # (increasing the size of the context might increase
-            # the no. of items to be generated which means more cloning,
-            # i.e. quadratic complexity).
-            generated = self._generate_name(key)
-            entry = EntryDefinition(
-                self.resolver, self.context, generated, self.template
-            )
-            try:
-                # optimization: skip checking for syntax errors on each matrix
-                # generated stages. We do it once when accessing template.
-                return entry.resolve_stage(skip_checks=True)
-            except ContextError as exc:
-                format_and_raise(exc, f"stage '{generated}'", self.relpath)
+        pass
 
 
 class TopDefinition:

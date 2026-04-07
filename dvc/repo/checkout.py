@@ -163,16 +163,7 @@ def checkout(  # noqa: C901
     out_paths = [out.fs_path for out in view.outs if out.use_cache and out.is_in_repo]
 
     def checkout_onerror(src_path, dest_path, _exc):
-        logger.debug(
-            "failed to create '%s' from '%s'",
-            dest_path,
-            src_path,
-            exc_info=True,  # noqa: LOG014
-        )
-
-        for out_path in out_paths:
-            if self.fs.isin_or_eq(dest_path, out_path):
-                failed.add(out_path)
+        pass
 
     with ui.progress(unit="file", desc="Applying changes", leave=True) as pb:
         apply(

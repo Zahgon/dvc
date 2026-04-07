@@ -40,19 +40,7 @@ def _fish_supports_no_config(executable) -> bool:
 
 
 def _warn_if_fish(executable):
-    if (
-        executable is None
-        or os.path.basename(executable) != "fish"
-        or _fish_supports_no_config(executable)
-    ):
-        return
-    logger.warning(
-        "DVC detected that you are using a version of fish shell below 3.3.0 "
-        "Be aware that it might cause problems by overwriting "
-        "your current environment variables with values defined "
-        "in 'config.fish', which might affect your command. See "
-        "https://github.com/treeverse/dvc/issues/1307. "
-    )
+    pass
 
 
 def _make_cmd(executable, cmd):
@@ -71,46 +59,19 @@ def _make_cmd(executable, cmd):
 
 
 def _enforce_cmd_list(cmd):
-    assert cmd
-    return cmd if isinstance(cmd, list) else cmd.splitlines()
+    pass
 
 
 def prepare_kwargs(stage, run_env=None):
-    from dvc.env import DVC_ROOT, DVC_STAGE
-
-    kwargs = {"cwd": stage.wdir, "env": fix_env(None), "close_fds": True}
-
-    if run_env:
-        kwargs["env"].update(run_env)
-    if DVC_ROOT not in kwargs["env"]:
-        kwargs["env"][DVC_ROOT] = stage.repo.root_dir
-
-    # Create DVC_STAGE env variable for every command
-    kwargs["env"][DVC_STAGE] = stage.addressing
-
-    # NOTE: when you specify `shell=True`, `Popen` [1] will default to
-    # `/bin/sh` on *nix and will add ["/bin/sh", "-c"] to your command.
-    # But we actually want to run the same shell that we are running
-    # from right now, which is usually determined by the `SHELL` env
-    # var. So instead, we compose our command on our own, making sure
-    # to include special flags to prevent shell from reading any
-    # configs and modifying env, which may change the behavior or the
-    # command we are running. See [2] for more info.
-    #
-    # [1] https://github.com/python/cpython/blob/3.7/Lib/subprocess.py
-    #                                                            #L1426
-    # [2] https://github.com/treeverse/dvc/issues/2506
-    #                                           #issuecomment-535396799
-    kwargs["shell"] = os.name == "nt"
-    return kwargs
+    pass
 
 
 def display_command(cmd):
-    logger.info("%s %s", ">", cmd)
+    pass
 
 
 def get_executable():
-    return (os.getenv("SHELL") or "/bin/sh") if os.name != "nt" else None
+    pass
 
 
 def _run(executable, cmd, **kwargs):
@@ -137,20 +98,7 @@ def _run(executable, cmd, **kwargs):
 
 
 def cmd_run(stage, dry=False, run_env=None):
-    logger.info("Running stage '%s':", stage.addressing)
-    commands = _enforce_cmd_list(stage.cmd)
-    kwargs = prepare_kwargs(stage, run_env=run_env)
-    executable = get_executable()
-
-    if not dry:
-        _warn_if_fish(executable)
-
-    for cmd in commands:
-        display_command(cmd)
-        if dry:
-            continue
-
-        _run(executable, cmd, **kwargs)
+    pass
 
 
 def _pull_missing_deps(stage):

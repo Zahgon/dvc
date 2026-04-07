@@ -35,9 +35,7 @@ def _diff(old, new, data_keys, with_missing=False):
     }
 
     def meta_cmp_key(meta):
-        if not meta:
-            return meta
-        return meta.isdir
+        pass
 
     for change in idiff(
         old,

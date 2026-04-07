@@ -45,14 +45,7 @@ class RichTransferProgress(RichProgress):
     )
 
     def get_renderables(self):
-        summary_tasks, other_tasks = split(
-            lambda task: task.fields.get("progress_type") == "summary",
-            self.tasks,
-        )
-        self.columns = self.SUMMARY_COLS
-        yield self.make_tasks_table(summary_tasks)
-        self.columns = self.TRANSFER_COLS
-        yield self.make_tasks_table(other_tasks)
+        pass
 
 
 class DbDownloadProgress(RichProgress):
@@ -69,8 +62,4 @@ class DbDownloadProgress(RichProgress):
     )
 
     def get_renderables(self):
-        if self.tasks:
-            (task, *_) = self.tasks
-            cols = self.PROGRESS_COLS if task.completed else self.STATUS_COLS
-            self.columns = cols[1:] if task.finished else cols
-        yield self.make_tasks_table(self.tasks)
+        pass

@@ -40,11 +40,11 @@ class RepoDependency(Dependency):
         self.fs_path = as_posix(self.fs.normpath(self.def_path))
 
     def _parse_path(self, fs, fs_path):  # noqa: ARG002
-        return None
+        pass
 
     @property
     def is_in_repo(self):
-        return False
+        pass
 
     def __str__(self):
         return f"{self.def_path} ({self.def_repo[self.PARAM_URL]})"

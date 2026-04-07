@@ -145,56 +145,16 @@ def loads_from(
 
 
 def _split_dict(d, keys):
-    return project(d, keys), project(d, d.keys() - keys)
+    pass
 
 
 def _merge_data(s_list):
-    d: dict[str, dict] = defaultdict(dict)
-    for key in s_list:
-        if isinstance(key, str):
-            d[key].update({})
-            continue
-        if not isinstance(key, dict):
-            raise ValueError(f"'{type(key).__name__}' not supported.")  # noqa: TRY004
-
-        for k, flags in key.items():
-            if not isinstance(flags, dict):
-                raise ValueError(  # noqa: TRY004
-                    f"Expected dict for '{k}', got: '{type(flags).__name__}'"
-                )
-            d[k].update(flags)
-    return d
+    pass
 
 
 @collecting
 def load_from_pipeline(stage, data, typ="outs"):
-    if typ not in (stage.PARAM_OUTS, stage.PARAM_METRICS, stage.PARAM_PLOTS):
-        raise ValueError(f"'{typ}' key is not allowed for pipeline files.")
-
-    metric = typ == stage.PARAM_METRICS
-    plot = typ == stage.PARAM_PLOTS
-
-    d = _merge_data(data)
-
-    for path, flags in d.items():
-        plt_d = {}
-        if plot:
-            from dvc.schema import PLOT_PROPS
-
-            plt_d, flags = _split_dict(flags, keys=PLOT_PROPS.keys())
-
-        extra = project(
-            flags,
-            [
-                Output.PARAM_CACHE,
-                Output.PARAM_PERSIST,
-                Output.PARAM_REMOTE,
-                Output.PARAM_PUSH,
-                *ANNOTATION_FIELDS,
-            ],
-        )
-
-        yield _get(stage, path, info={}, plot=plt_d or plot, metric=metric, **extra)
+    pass
 
 
 def split_file_meta_from_cloud(entry: dict) -> dict:
@@ -440,22 +400,7 @@ class Output:
                     self.hash_info = HashInfo("md5", md5)
 
     def _parse_path(self, fs, fs_path):
-        parsed = urlparse(self.def_path)
-        if (
-            parsed.scheme != "remote"
-            and self.stage
-            and self.stage.repo.fs == fs
-            and not fs.isabs(fs_path)
-        ):
-            # NOTE: we can path either from command line or .dvc file,
-            # so we should expect both posix and windows style paths.
-            # paths accepts both, i.e. / works everywhere, \ only on win.
-            #
-            # FIXME: if we have Windows path containing / or posix one with \
-            # then we have #2059 bug and can't really handle that.
-            fs_path = fs.join(self.stage.wdir, fs_path)
-
-        return fs.abspath(fs.normpath(fs_path))
+        pass
 
     def __repr__(self):
         return f"{type(self).__name__}: {self.def_path!r}"
@@ -488,24 +433,15 @@ class Output:
 
     @property
     def protocol(self):
-        return self.fs.protocol
+        pass
 
     @property
     def is_in_repo(self):
-        if urlparse(self.def_path).scheme == "remote":
-            return False
-
-        if self.fs.isabs(self.def_path):
-            return False
-
-        return self.repo and self.fs.isin(self.fs_path, self.repo.root_dir)
+        pass
 
     @property
     def use_scm_ignore(self):
-        if not self.is_in_repo:
-            return False
-
-        return self.use_cache or self.stage.is_repo_import
+        pass
 
     @property
     def cache(self):
@@ -518,18 +454,11 @@ class Output:
 
     @property
     def local_cache(self):
-        from dvc.cachemgr import LEGACY_HASH_NAMES
-
-        assert self.repo
-        if self.hash_name in LEGACY_HASH_NAMES:
-            return self.repo.cache.legacy
-        return self.repo.cache.local
+        pass
 
     @property
     def cache_path(self):
-        return self.cache.fs.unstrip_protocol(
-            self.cache.oid_to_path(self.hash_info.value)
-        )
+        pass
 
     def get_hash(self):
         _, hash_info = self._get_hash_meta()
@@ -570,7 +499,7 @@ class Output:
 
     @property
     def is_dir_checksum(self):
-        return self.hash_info.isdir
+        pass
 
     def _is_path_dvcignore(self, path) -> bool:
         if self.IS_DEPENDENCY or not self.dvcignore:
@@ -586,15 +515,7 @@ class Output:
 
     @cached_property
     def index_key(self) -> tuple[str, "DataIndexKey"]:
-        if self.is_in_repo:
-            workspace = "repo"
-            assert self.repo
-            key = self.repo.fs.relparts(self.fs_path, self.repo.root_dir)
-        else:
-            workspace = self.fs.protocol
-            no_drive = self.fs.flavour.splitdrive(self.fs_path)[1]
-            key = self.fs.parts(no_drive)[1:]
-        return workspace, key
+        pass
 
     def changed_checksum(self):
         return self.hash_info != self.get_hash()
@@ -643,10 +564,7 @@ class Output:
 
     @property
     def dvcignore(self) -> Optional["DvcIgnoreFilter"]:
-        if self.fs.protocol == "local":
-            assert self.repo
-            return self.repo.dvcignore
-        return None
+        pass
 
     @property
     def is_empty(self) -> bool:
@@ -1212,17 +1130,7 @@ class Output:
         return oids
 
     def _validate_output_path(self, path, stage=None):
-        from dvc.dvcfile import is_valid_filename
-
-        if is_valid_filename(path):
-            raise self.IsStageFileError(path)
-
-        if stage:
-            abs_path = os.path.join(stage.wdir, path)
-            if self._is_path_dvcignore(abs_path):
-                check: CheckIgnoreResult = stage.repo.dvcignore.check_ignore(abs_path)
-                if check.match:
-                    raise self.IsIgnoredError(check)
+        pass
 
     def _check_can_merge(self, out):
         if self.protocol != out.protocol:
@@ -1454,15 +1362,15 @@ class Output:
 
     @property
     def is_decorated(self) -> bool:
-        return self.is_metric or self.is_plot
+        pass
 
     @property
     def is_metric(self) -> bool:
-        return bool(self.metric)
+        pass
 
     @property
     def is_plot(self) -> bool:
-        return bool(self.plot)
+        pass
 
     def restore_fields(self, other: "Output"):
         """Restore attributes that need to be preserved when serialized."""

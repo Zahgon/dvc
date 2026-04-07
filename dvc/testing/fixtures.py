@@ -38,34 +38,7 @@ CACHE: dict[tuple[bool, bool, bool], str] = {}
 @pytest.fixture(scope="session")
 def make_tmp_dir(tmp_path_factory, request, worker_id):
     def make(name, *, scm=False, dvc=False, subdir=False):
-        from shutil import copytree, ignore_patterns
-
-        from dvc.repo import Repo
-        from dvc.scm import Git
-
-        from .tmp_dir import TmpDir
-
-        cache = CACHE.get((scm, dvc, subdir))
-        if not cache:
-            cache_dir = tmp_path_factory.mktemp("dvc-test-cache" + worker_id)
-            TmpDir(cache_dir).init(scm=scm, dvc=dvc, subdir=subdir)
-            CACHE[(scm, dvc, subdir)] = cache = os.fspath(cache_dir)
-
-        assert cache
-        path = tmp_path_factory.mktemp(name) if isinstance(name, str) else name
-
-        # ignore sqlite files from .dvc/tmp. We might not be closing the cache
-        # connection resulting in PermissionErrors in Windows.
-        ignore = ignore_patterns("cache.db*")
-        copytree(cache, path, dirs_exist_ok=True, ignore=ignore)
-        new_dir = TmpDir(path)
-        str_path = os.fspath(new_dir)
-        if dvc:
-            new_dir.dvc = Repo(str_path)
-        if scm:
-            new_dir.scm = new_dir.dvc.scm if hasattr(new_dir, "dvc") else Git(str_path)
-        request.addfinalizer(new_dir.close)
-        return new_dir
+        pass
 
     return make
 
@@ -91,7 +64,7 @@ def dvc(tmp_dir):
 @pytest.fixture
 def make_local(make_tmp_dir):
     def _make_local():
-        return make_tmp_dir("local-cloud")
+        pass
 
     return _make_local
 
@@ -99,7 +72,7 @@ def make_local(make_tmp_dir):
 @pytest.fixture
 def make_cloud(request):
     def _make_cloud(typ):
-        return request.getfixturevalue(f"make_{typ}")()
+        pass
 
     return _make_cloud
 
@@ -107,7 +80,7 @@ def make_cloud(request):
 @pytest.fixture
 def make_cloud_version_aware(request):
     def _make_cloud(typ):
-        return request.getfixturevalue(f"make_{typ}_version_aware")()
+        pass
 
     return _make_cloud
 
@@ -126,9 +99,7 @@ def local_cloud(make_cloud):
 @pytest.fixture
 def make_remote(tmp_dir, dvc, make_cloud):  # noqa: ARG001
     def _make_remote(name, typ="local", **kwargs):
-        cloud = make_cloud(typ)
-        tmp_dir.add_remote(name=name, config=cloud.config, **kwargs)
-        return cloud
+        pass
 
     return _make_remote
 
@@ -136,11 +107,7 @@ def make_remote(tmp_dir, dvc, make_cloud):  # noqa: ARG001
 @pytest.fixture
 def make_remote_version_aware(tmp_dir, dvc, make_cloud_version_aware):  # noqa: ARG001
     def _make_remote(name, typ="local", **kwargs):
-        cloud = make_cloud_version_aware(typ)
-        config = dict(cloud.config)
-        config["version_aware"] = True
-        tmp_dir.add_remote(name=name, config=config, **kwargs)
-        return cloud
+        pass
 
     return _make_remote
 
@@ -148,11 +115,7 @@ def make_remote_version_aware(tmp_dir, dvc, make_cloud_version_aware):  # noqa: 
 @pytest.fixture
 def make_remote_worktree(tmp_dir, dvc, make_cloud_version_aware):  # noqa: ARG001
     def _make_remote(name, typ="local", **kwargs):
-        cloud = make_cloud_version_aware(typ)
-        config = dict(cloud.config)
-        config["worktree"] = True
-        tmp_dir.add_remote(name=name, config=config, **kwargs)
-        return cloud
+        pass
 
     return _make_remote
 
@@ -183,23 +146,7 @@ def local_remote(make_remote):
 @pytest.fixture
 def make_workspace(tmp_dir, dvc, make_cloud):
     def _make_workspace(name, typ="local"):
-        from dvc.cachemgr import CacheManager
-
-        cloud = make_cloud(typ)
-
-        tmp_dir.add_remote(name=name, config=cloud.config, default=False)
-        tmp_dir.add_remote(
-            name=f"{name}-cache", url="remote://workspace/cache", default=False
-        )
-
-        scheme = getattr(cloud, "scheme", "local")
-        if scheme != "http":
-            with dvc.config.edit() as conf:
-                conf["cache"][scheme] = f"{name}-cache"
-
-            dvc.cache = CacheManager(dvc)
-
-        return cloud
+        pass
 
     return _make_workspace
 

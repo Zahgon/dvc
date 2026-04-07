@@ -73,13 +73,7 @@ def embrace(s: str):
 
 
 def escape_str(value):
-    if os.name == "nt":
-        from subprocess import list2cmdline
-
-        return list2cmdline([value])
-    from shlex import quote
-
-    return quote(value)
+    pass
 
 
 @singledispatch
@@ -89,40 +83,12 @@ def to_str(obj, config=None) -> str:  # noqa: ARG001
 
 @to_str.register(bool)
 def _(obj: bool, config=None):  # noqa: ARG001
-    return "true" if obj else "false"
+    pass
 
 
 @to_str.register(dict)
 def _(obj: dict, config=None):  # noqa: C901
-    config = config or {}
-
-    result = ""
-    for k, v in flatten(obj).items():
-        if isinstance(v, bool):
-            if v:
-                result += f"--{k} "
-            elif config.get("bool", "store_true") == "boolean_optional":
-                result += f"--no-{k} "
-
-        elif isinstance(v, str):
-            result += f"--{k} {escape_str(v)} "
-
-        elif isinstance(v, Iterable):
-            for n, i in enumerate(v):
-                if isinstance(i, str):
-                    i = escape_str(i)
-                elif isinstance(i, Iterable):
-                    raise ParseError(f"Cannot interpolate nested iterable in '{k}'")
-
-                if config.get("list", "nargs") == "append":
-                    result += f"--{k} {i} "
-                else:
-                    result += f"{i} " if n > 0 else f"--{k} {i} "
-
-        else:
-            result += f"--{k} {v} "
-
-    return result.rstrip()
+    pass
 
 
 def _format_exc_msg(exc: "ParseException"):
@@ -151,14 +117,7 @@ def recurse(f):
     seq = (list, tuple, set)
 
     def wrapper(data, *args):
-        g = rpartial(wrapper, *args)
-        if isinstance(data, Mapping):
-            return {g(k): g(v) for k, v in data.items()}
-        if isinstance(data, seq):
-            return type(data)(map(g, data))
-        if isinstance(data, str):
-            return f(data, *args)
-        return data
+        pass
 
     return wrapper
 

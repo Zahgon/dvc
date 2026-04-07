@@ -3,7 +3,7 @@ import argparse
 
 class HelpFormatter(argparse.HelpFormatter):
     def _get_default_metavar_for_optional(self, action: argparse.Action) -> str:
-        return action.dest
+        pass
 
 
 class RawTextHelpFormatter(HelpFormatter, argparse.RawTextHelpFormatter):

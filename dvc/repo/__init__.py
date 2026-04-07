@@ -55,8 +55,7 @@ def lock_repo(repo: "Repo"):
 def locked(f):
     @wraps(f)
     def wrapper(repo, *args, **kwargs):
-        with lock_repo(repo):
-            return f(repo, *args, **kwargs)
+        pass
 
     return wrapper
 
@@ -106,31 +105,7 @@ class Repo:
         uninitialized: bool = False,
         scm: Optional[Union["Git", "NoSCM"]] = None,
     ) -> tuple[str, Optional[str]]:
-        from dvc.fs import localfs
-        from dvc.scm import SCM, SCMError
-
-        dvc_dir: Optional[str] = None
-        try:
-            root_dir = self.find_root(root_dir, fs)
-            fs = fs or localfs
-            dvc_dir = fs.join(root_dir, self.DVC_DIR)
-        except NotDvcRepoError:
-            if not uninitialized:
-                raise
-
-            if not scm:
-                try:
-                    scm = SCM(root_dir or os.curdir)
-                    if scm.dulwich.repo.bare:
-                        raise NotDvcRepoError(f"{scm.root_dir} is a bare git repo")
-                except SCMError:
-                    scm = SCM(os.curdir, no_scm=True)
-
-            if not fs or not root_dir:
-                root_dir = scm.root_dir
-
-        assert root_dir
-        return root_dir, dvc_dir
+        pass
 
     def __init__(  # noqa: PLR0915, PLR0913
         self,
@@ -242,40 +217,11 @@ class Repo:
 
     @cached_property
     def config(self):
-        from dvc.config import Config
-
-        return Config(
-            self.dvc_dir,
-            local_dvc_dir=self.local_dvc_dir,
-            fs=self.fs,
-            config=self._config,
-            remote=self._remote,
-            remote_config=self._remote_config,
-        )
+        pass
 
     @cached_property
     def local_dvc_dir(self) -> Optional[str]:
-        from dvc.fs import GitFileSystem, LocalFileSystem
-
-        if not self.dvc_dir:
-            return None
-
-        if isinstance(self.fs, LocalFileSystem):
-            return self.dvc_dir
-
-        if not isinstance(self.fs, GitFileSystem):
-            return None
-
-        relparts: tuple[str, ...] = ()
-        if self.root_dir != "/":
-            # subrepo
-            relparts = self.fs.relparts(self.root_dir, "/")
-
-        dvc_dir = os.path.join(self.scm.root_dir, *relparts, self.DVC_DIR)
-        if os.path.exists(dvc_dir):
-            return dvc_dir
-
-        return None
+        pass
 
     @cached_property
     def tmp_dir(self):
@@ -301,9 +247,7 @@ class Repo:
 
     @staticmethod
     def open(url: Optional[str], *args, **kwargs) -> "Repo":
-        from .open_repo import open_repo
-
-        return open_repo(url, *args, **kwargs)
+        pass
 
     @cached_property
     def scm(self) -> Union["Git", "NoSCM"]:
@@ -330,7 +274,7 @@ class Repo:
 
     @cached_property
     def dvcignore(self) -> DvcIgnoreFilter:
-        return DvcIgnoreFilter(self.fs, self.root_dir)
+        pass
 
     def get_rev(self):
         from dvc.fs import GitFileSystem, LocalFileSystem
@@ -346,31 +290,19 @@ class Repo:
 
     @cached_property
     def experiments(self) -> "Experiments":
-        from dvc.repo.experiments import Experiments
-
-        return Experiments(self)
+        pass
 
     @property
     def fs(self) -> "FileSystem":
-        return self._fs
+        pass
 
     @fs.setter
     def fs(self, fs: "FileSystem"):
-        self._fs = fs
-        # Our graph cache is no longer valid, as it was based on the previous
-        # fs.
-        self._reset()
+        pass
 
     @property
     def data_index(self) -> "DataIndex":
-        from dvc_data.index import DataIndex
-
-        if self._data_index is None:
-            index_dir = os.path.join(self.site_cache_dir, "index", "data")
-            os.makedirs(index_dir, exist_ok=True)
-            self._data_index = DataIndex.open(os.path.join(index_dir, "db.db"))
-
-        return self._data_index
+        pass
 
     def drop_data_index(self) -> None:
         for key in self.data_index.ls((), detail=False):
@@ -556,7 +488,7 @@ class Repo:
 
         def func(out):
             def eq(one, two):
-                return one == two
+                pass
 
             match = eq if strict else out.fs.isin_or_eq
 
@@ -571,87 +503,23 @@ class Repo:
         return matched
 
     def is_dvc_internal(self, path):
-        path_parts = self.fs.normpath(path).split(self.fs.sep)
-        return self.DVC_DIR in path_parts
+        pass
 
     @cached_property
     def datafs(self) -> "DataFileSystem":
-        from dvc.fs.data import DataFileSystem
-
-        return DataFileSystem(index=self.index.data["repo"])
+        pass
 
     @cached_property
     def dvcfs(self) -> "DVCFileSystem":
-        from dvc.fs.dvc import DVCFileSystem
-
-        return DVCFileSystem(repo=self, subrepos=self.subrepos, **self._fs_conf)
+        pass
 
     @cached_property
     def _btime(self):
-        if not self.tmp_dir:
-            return None
-
-        # Not all python versions/filesystems/platforms provide creation
-        # time (st_birthtime, stx_btime, etc), so we use our own dummy
-        # file and its mtime instead.
-        path = os.path.join(self.tmp_dir, "btime")
-
-        try:
-            with open(path, "x"):
-                pass
-        except FileNotFoundError:
-            return None
-        except FileExistsError:
-            pass
-
-        return os.path.getmtime(path)
+        pass
 
     @cached_property
     def site_cache_dir(self) -> str:
-        import getpass
-        import hashlib
-
-        from dvc.dirs import site_cache_dir
-        from dvc.fs import GitFileSystem
-        from dvc.version import version_tuple
-
-        cache_dir = site_cache_dir(self.config["core"].get("site_cache_dir"))
-
-        subdir = None
-        if isinstance(self.fs, GitFileSystem):
-            if self.root_dir != "/":
-                # subrepo
-                subdir = self.root_dir
-            root_dir = self.scm.root_dir
-        else:
-            root_dir = self.root_dir
-
-        repos_dir = os.path.join(cache_dir, "repo")
-
-        umask = os.umask(0)
-        try:
-            os.makedirs(repos_dir, mode=0o777, exist_ok=True)
-        finally:
-            os.umask(umask)
-
-        # NOTE: Some number to change the generated token if none of the
-        # components were changed (useful to prevent newer dvc versions from
-        # using older broken cache). Please reset this back to 0 if other parts
-        # of the token components are changed.
-        salt = 0
-
-        # NOTE: This helps us avoid accidentally reusing cache for repositories
-        # that just happened to be at the same path as old deleted ones.
-        btime = self._btime or getattr(os.stat(root_dir), "st_birthtime", None)
-
-        md5 = hashlib.md5(
-            str(
-                (root_dir, subdir, btime, getpass.getuser(), version_tuple[0], salt)
-            ).encode(),
-            usedforsecurity=False,
-        )
-        repo_token = md5.hexdigest()
-        return os.path.join(repos_dir, repo_token)
+        pass
 
     def close(self):
         self.scm.close()

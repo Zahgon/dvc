@@ -68,37 +68,27 @@ class Experiments:
 
     @cached_property
     def dvc_dir(self) -> str:
-        return relpath(self.repo.dvc_dir, self.repo.scm.root_dir)
+        pass
 
     @cached_property
     def args_file(self) -> str:
-        from .executor.base import BaseExecutor
-
-        return os.path.join(self.repo.tmp_dir, BaseExecutor.PACKED_ARGS_FILE)
+        pass
 
     @cached_property
     def workspace_queue(self) -> "WorkspaceQueue":
-        from .queue.workspace import WorkspaceQueue
-
-        return WorkspaceQueue(self.repo, WORKSPACE_STASH)
+        pass
 
     @cached_property
     def tempdir_queue(self) -> "TempDirQueue":
-        from .queue.tempdir import TempDirQueue
-
-        # NOTE: tempdir and workspace stash is shared since both
-        # implementations immediately push -> pop (queue length is only 0 or 1)
-        return TempDirQueue(self.repo, WORKSPACE_STASH)
+        pass
 
     @cached_property
     def celery_queue(self) -> "LocalCeleryQueue":
-        from .queue.celery import LocalCeleryQueue
-
-        return LocalCeleryQueue(self.repo, CELERY_STASH, CELERY_FAILED_STASH)
+        pass
 
     @cached_property
     def apply_stash(self) -> ApplyStash:
-        return ApplyStash(self.scm, APPLY_STASH)
+        pass
 
     @cached_property
     def cache(self) -> ExpCache:
@@ -106,10 +96,7 @@ class Experiments:
 
     @property
     def stash_revs(self) -> dict[str, "ExpStashEntry"]:
-        revs = {}
-        for queue in (self.workspace_queue, self.celery_queue):
-            revs.update(queue.stash.stash_revs)
-        return revs
+        pass
 
     def reproduce_one(
         self,
@@ -218,16 +205,7 @@ class Experiments:
         return queue.put(*args, **kwargs)
 
     def _get_last_applied(self) -> Optional[str]:
-        try:
-            last_applied = self.scm.get_ref(EXEC_APPLY)
-            if last_applied:
-                self.check_baseline(last_applied)
-            return last_applied
-        except BaselineMismatchError:
-            # If HEAD has moved since the last applied experiment,
-            # the applied experiment is no longer relevant
-            self.scm.remove_ref(EXEC_APPLY)
-        return None
+        pass
 
     @unlocked_repo
     def _reproduce_queue(
@@ -254,19 +232,7 @@ class Experiments:
         return results
 
     def check_baseline(self, exp_rev):
-        baseline_sha = self.repo.scm.get_rev()
-        if exp_rev == baseline_sha:
-            return exp_rev
-
-        exp_baseline = self._get_baseline(exp_rev)
-        if exp_baseline is None:
-            # if we can't tell from branch name, fall back to parent commit
-            exp_commit = self.scm.resolve_commit(exp_rev)
-            if exp_commit:
-                exp_baseline = first(exp_commit.parents)
-        if exp_baseline == baseline_sha:
-            return exp_baseline
-        raise BaselineMismatchError(exp_baseline, baseline_sha)
+        pass
 
     def get_baseline(self, rev):
         """Return the baseline rev for an experiment rev."""
@@ -292,15 +258,7 @@ class Experiments:
         self, rev: str, allow_multiple: bool = False
     ) -> Optional[str]:
         """Returns full refname for the experiment branch containing rev."""
-        ref_infos = list(exp_refs_by_rev(self.scm, rev))
-        if not ref_infos:
-            return None
-        if len(ref_infos) > 1 and not allow_multiple:
-            for ref_info in ref_infos:
-                if self.scm.get_ref(str(ref_info)) == rev:
-                    return str(ref_info)
-            raise MultipleBranchError(rev, ref_infos)
-        return str(ref_infos[0])
+        pass
 
     def get_exact_name(self, revs: Iterable[str]) -> dict[str, Optional[str]]:
         """Returns preferred name for the specified revision.

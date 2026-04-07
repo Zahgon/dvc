@@ -19,18 +19,7 @@ def _get_odb(
     hash_name: Optional[str] = None,
     **kwargs,
 ):
-    from dvc.fs import get_cloud_fs
-
-    if not settings:
-        return None
-
-    cls, config, fs_path = get_cloud_fs(repo.config, **settings)
-    fs = fs or cls(**config)
-    if prefix:
-        fs_path = fs.join(fs_path, *prefix)
-    if hash_name:
-        config["hash_name"] = hash_name
-    return get_odb(fs, fs_path, state=repo.state, **config)
+    pass
 
 
 class CacheManager:
@@ -81,23 +70,10 @@ class CacheManager:
         Currently used as a temporary location to download files that we don't
         yet have a regular oid (e.g. md5) for.
         """
-        from dvc_data.index import FileStorage
-
-        return FileStorage(
-            key=(),
-            fs=self.local.fs,
-            path=self.local.fs.join(self.local_cache_dir, self.FS_DIR),
-        )
+        pass
 
     def _init_odb(self, schemes):
-        for scheme in schemes:
-            remote = self.config.get(scheme)
-            settings = {"name": remote} if remote else None
-            self._odb[scheme] = _get_odb(
-                self._repo,
-                settings,
-                prefix=(self.FILES_DIR, DEFAULT_ALGORITHM),
-            )
+        pass
 
     def __getattr__(self, name):
         try:
@@ -114,14 +90,11 @@ class CacheManager:
 
         (i.e. `dvc cache dir`).
         """
-        return self.legacy.path
+        pass
 
     @property
     def default_local_cache_dir(self) -> Optional[str]:
-        repo = self._repo
-        if repo and repo.local_dvc_dir:
-            return os.path.join(repo.local_dvc_dir, self.CACHE_DIR)
-        return None
+        pass
 
 
 def migrate_2_to_3(repo: "Repo", dry: bool = False):

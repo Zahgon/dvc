@@ -44,19 +44,7 @@ class ExpStash(Stash):
 
     @property
     def stash_revs(self) -> dict[str, ExpStashEntry]:
-        revs = {}
-        for i, entry in enumerate(self):
-            msg = entry.message.decode("utf-8").strip()
-            m = self.MESSAGE_RE.match(msg)
-            if m:
-                revs[entry.new_sha.decode("utf-8")] = ExpStashEntry(
-                    i,
-                    m.group("rev"),
-                    m.group("baseline_rev"),
-                    m.group("branch"),
-                    m.group("name"),
-                )
-        return revs
+        pass
 
     @classmethod
     def format_message(
@@ -112,15 +100,7 @@ class ApplyStash(Stash):
 
     @property
     def stash_revs(self) -> dict[str, ApplyStashEntry]:
-        revs = {}
-        for i, entry in enumerate(self):
-            msg = entry.message.decode("utf-8").strip()
-            m = self.MESSAGE_RE.match(msg)
-            if m:
-                revs[entry.new_sha.decode("utf-8")] = ApplyStashEntry(
-                    i, m.group("head_rev"), m.group("rev"), m.group("name")
-                )
-        return revs
+        pass
 
     @classmethod
     def format_message(cls, head_rev: str, rev: str, name: Optional[str] = None) -> str:

@@ -15,20 +15,7 @@ NAME_REGEX = r"^(?P<top>(remote|db)\.)?(?P<section>[^\.]*)\.(?P<option>[^\.]*)$"
 
 
 def _name_type(value):
-    import re
-
-    match = re.match(NAME_REGEX, value)
-    if not match:
-        raise argparse.ArgumentTypeError(
-            "name argument should look like remote.name.option or "
-            "db.name.option or section.option"
-        )
-    top = match.group("top")
-    return (
-        top.strip(".") if top else None,
-        match.group("section").lower(),
-        match.group("option").lower(),
-    )
+    pass
 
 
 class CmdConfig(CmdBaseNoRepo):

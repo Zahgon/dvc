@@ -83,7 +83,7 @@ class StorageCallback(Callback):
         self.parent_cb.relative_update(value)
 
     def absolute_update(self, value: int) -> None:
-        self.parent_cb.relative_update(value - self.value)
+        pass
 
 
 class Rename(TypedDict):
@@ -262,19 +262,7 @@ def filter_index(
         parent_filter_fn = None
 
     def filter_fn(key: "DataIndexKey") -> bool:
-        if parent_filter_fn is not None and not parent_filter_fn(key):
-            return False
-
-        for filter_key in filter_keys:
-            # eg: if key is "dir/file" and filter_key is "dir/", return True
-            if key[: len(filter_key)] == filter_key:
-                return True
-            # eg: if key is `dir/` and filter_key is `dir/file`, also return True.
-            # This ensures we include parent prefixes needed to reach matching leaves.
-            # Intermediate prefixes must be retained to access nested keys.
-            if filter_key[: len(key)] == key:
-                return True
-        return False
+        pass
 
     from dvc_data.index import view
 
@@ -418,10 +406,7 @@ def _get_entries_not_in_remote(
     entries: dict[DataIndexKey, DataIndexEntry] = {}
 
     def _onerror(entry, exc):
-        if not isinstance(exc, DataIndexDirError):
-            raise exc
-        # We don't have the contents of this dir file, so we will only check this key.
-        entries[entry.key] = entry
+        pass
 
     # View into the index, with only pushable entries
     index = worktree_view(repo.index, push=True)

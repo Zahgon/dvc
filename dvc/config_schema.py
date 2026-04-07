@@ -38,16 +38,7 @@ def supported_cache_type(types):
     Args:
         types (list/string): type(s) of links that dvc should try out.
     """
-    if types is None:
-        return None
-    if isinstance(types, str):
-        types = [typ.strip() for typ in types.split(",")]
-
-    unsupported = set(types) - {"reflink", "hardlink", "symlink", "copy"}
-    if unsupported:
-        raise Invalid("Unsupported cache type(s): {}".format(", ".join(unsupported)))
-
-    return types
+    pass
 
 
 def Choices(*choices):  # noqa: N802
@@ -104,10 +95,7 @@ class FeatureSchema(Schema):
     @once
     def _log_deprecated(keys):
         # only run this once per session
-        message = "%s config option%s unsupported"
-        paths = ", ".join(f"'feature.{key}'" for key in keys)
-        pluralize = " is" if len(keys) == 1 else "s are"
-        logger.warning(message, paths, pluralize)
+        pass
 
     def __call__(self, data):
         ret = super().__call__(data)

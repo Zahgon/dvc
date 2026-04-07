@@ -36,7 +36,7 @@ class DatasetDependency(AbstractDependency):
 
     @property
     def protocol(self):
-        return None
+        pass
 
     def dumpd(self, **kwargs):
         return compact({self.PARAM_PATH: self.def_path, **self.hash_info.to_dict()})

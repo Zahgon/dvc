@@ -5,6 +5,4 @@ def flatten(d):
 
 
 def unflatten(d):
-    import flatten_dict
-
-    return flatten_dict.unflatten(d, splitter="dot")
+    pass

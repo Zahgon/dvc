@@ -106,31 +106,20 @@ class Tqdm(tqdm):
         """
         Sets `msg` as a postfix and calls `update(n)`.
         """
-        self.set_msg(msg)
-        self.update(n)
+        pass
 
     def set_msg(self, msg: str) -> None:
         self.postfix["info"] = f" {msg} |"
 
     def update_to(self, current, total=None):
-        if total:
-            self.total = total
-        self.update(current - self.n)
+        pass
 
     def wrap_fn(self, fn, callback=None):
         """
         Returns a wrapped `fn` which calls `callback()` on each call.
         `callback` is `self.update` by default.
         """
-        if callback is None:
-            callback = self.update
-
-        def wrapped(*args, **kwargs):
-            res = fn(*args, **kwargs)
-            callback()
-            return res
-
-        return wrapped
+        pass
 
     def close(self):
         self.postfix["info"] = ""

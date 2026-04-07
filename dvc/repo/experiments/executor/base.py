@@ -397,16 +397,7 @@ class BaseExecutor(ABC):
         """
 
         def on_diverged_ref(orig_ref: str, new_rev: str):
-            if force:
-                logger.debug("Replacing existing experiment '%s'", orig_ref)
-                return True
-
-            if on_diverged:
-                return on_diverged(orig_ref)
-
-            self._raise_ref_conflict(dest_scm, orig_ref, new_rev)
-            logger.debug("Reproduced existing experiment '%s'", orig_ref)
-            return False
+            pass
 
         # fetch experiments
         try:
@@ -540,14 +531,7 @@ class BaseExecutor(ABC):
 
     @staticmethod
     def _repro_and_track(stage: "Stage", **kwargs) -> Optional["Stage"]:
-        from dvc.repo.reproduce import _reproduce_stage
-        from dvc.stage.utils import _get_stage_files
-
-        ret = _reproduce_stage(stage, **kwargs)
-        if not kwargs.get("dry") and (paths := _get_stage_files(stage)):
-            logger.debug("Staging stage-related files: %s", paths)
-            stage.repo.scm_context.add(paths)
-        return ret
+        pass
 
     @classmethod
     def _repro_commit(

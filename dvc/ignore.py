@@ -72,8 +72,7 @@ class DvcIgnorePatterns(DvcIgnore):
                 )
 
         def keyfunc(item: tuple[str, bool, bool, PatternInfo]) -> tuple[bool, bool]:
-            _, ignore, dir_only_pattern, _ = item
-            return ignore, dir_only_pattern
+            pass
 
         self.ignore_spec: list[
             tuple[
@@ -194,34 +193,7 @@ class DvcIgnorePatterns(DvcIgnore):
     def _find_matching_pattern(
         self, path: str, is_dir: bool
     ) -> tuple[bool, list[PatternInfo]]:
-        paths = [path]
-        if is_dir and not path.endswith("/"):
-            paths.append(f"{path}/")
-
-        for pattern, ignore, dir_only_pattern, pattern_map in reversed(
-            self.ignore_spec
-        ):
-            if dir_only_pattern and not is_dir:
-                continue
-            for p in paths:
-                match = pattern.match(p)
-                if not match:
-                    continue
-                if ignore:
-                    group_name, _match = next(
-                        (
-                            (name, _match)
-                            for name, _match in match.groupdict().items()
-                            if name.startswith("rule_") and _match is not None
-                        )
-                    )
-                else:
-                    # unignored patterns are not combined with `|`,
-                    # so there are no groups.
-                    group_name = None
-                _regex, pattern_info = pattern_map[group_name]
-                return ignore, [pattern_info]
-        return False, []
+        pass
 
     def _ignore(self, path: str, is_dir: bool) -> tuple[bool, list[PatternInfo]]:
         parts = path.split("/")

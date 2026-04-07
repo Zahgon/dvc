@@ -338,10 +338,6 @@ def _sorted_ranges(exp_ranges: Iterable["ExpRange"]) -> list["ExpRange"]:
     """Return list of ExpRange sorted by (timestamp, rev)."""
 
     def _head_timestamp(exp_range: "ExpRange") -> tuple[datetime, str]:
-        head_exp = first(exp_range.revs)
-        if head_exp and head_exp.data and head_exp.data.timestamp:
-            return head_exp.data.timestamp, head_exp.rev
-
-        return datetime.fromtimestamp(0), ""  # noqa: DTZ006
+        pass
 
     return sorted(exp_ranges, key=_head_timestamp, reverse=True)

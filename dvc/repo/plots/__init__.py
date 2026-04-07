@@ -32,8 +32,7 @@ logger = logger.getChild(__name__)
 
 
 def onerror_collect(result: dict, exception: Exception, *args, **kwargs):
-    logger.debug("", exc_info=True)  # noqa: LOG014
-    result["error"] = exception
+    pass
 
 
 SUPPORTED_IMAGE_EXTENSIONS = ImageRenderer.EXTENSIONS
@@ -268,13 +267,11 @@ class Plots:
 
     @cached_property
     def templates_dir(self) -> Optional[str]:
-        if self.repo.dvc_dir:
-            return os.path.join(self.repo.dvc_dir, "plots")
-        return None
+        pass
 
 
 def _is_plot(out: "Output") -> bool:
-    return bool(out.plot)
+    pass
 
 
 def _resolve_data_sources(plots_data: dict, rev: str, cache: bool = False):

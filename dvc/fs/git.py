@@ -40,9 +40,7 @@ class GitFileSystem(FileSystem):
 
     @functools.cached_property
     def fs(self) -> "FsspecGitFileSystem":
-        from scmrepo.fs import GitFileSystem as FsspecGitFileSystem
-
-        return FsspecGitFileSystem(**self.fs_args)
+        pass
 
     def getcwd(self):
         return self.fs.getcwd()
@@ -52,7 +50,7 @@ class GitFileSystem(FileSystem):
 
     @property
     def rev(self) -> str:
-        return self.fs.rev
+        pass
 
     def ls(self, path, detail=True, **kwargs):
         return self.fs.ls(path, detail=detail, **kwargs) or []

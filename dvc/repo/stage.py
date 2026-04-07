@@ -100,8 +100,7 @@ def _collect_specific_target(
 def locked(f):
     @wraps(f)
     def wrapper(loader: "StageLoad", *args, **kwargs):
-        with lock_repo(loader.repo):
-            return f(loader, *args, **kwargs)
+        pass
 
     return wrapper
 
@@ -112,7 +111,7 @@ class StageLoad:
 
     @property
     def fs(self):
-        return self.repo.fs
+        pass
 
     @locked
     def add(
@@ -306,7 +305,7 @@ class StageLoad:
 
     def load_glob(self, path: str, expr: Optional[str] = None):
         """Load stages from `path`, filtered with `expr` provided."""
-        return self.load_all(path, expr, glob=True)
+        pass
 
     def collect(
         self,

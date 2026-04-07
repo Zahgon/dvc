@@ -47,9 +47,7 @@ class Formatter:
         self.theme = defaultdict(lambda: defaults or {}, theme)
 
     def format(self, message: str, style: Optional[str] = None, **kwargs) -> str:
-        from dvc.utils import colorize
-
-        return colorize(message, **self.theme[style])
+        pass
 
 
 class Console:
@@ -279,15 +277,11 @@ class Console:
     @cached_property
     def rich_console(self) -> "RichConsole":
         """rich_console is only set to stdout for now."""
-        from rich import console
-
-        return console.Console()
+        pass
 
     @cached_property
     def error_console(self) -> "RichConsole":
-        from rich import console
-
-        return console.Console(stderr=True)
+        pass
 
     def table(  # noqa: PLR0913
         self,

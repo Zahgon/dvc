@@ -30,23 +30,11 @@ class Remote:
 
     @cached_property
     def odb(self) -> "HashFileDB":
-        from dvc.cachemgr import CacheManager
-        from dvc_data.hashfile.db import get_odb
-        from dvc_data.hashfile.hash import DEFAULT_ALGORITHM
-
-        path = self.path
-        if self.worktree:
-            path = self.fs.join(path, ".dvc", CacheManager.FILES_DIR, DEFAULT_ALGORITHM)
-        else:
-            path = self.fs.join(path, CacheManager.FILES_DIR, DEFAULT_ALGORITHM)
-        return get_odb(self.fs, path, hash_name=DEFAULT_ALGORITHM, **self.config)
+        pass
 
     @cached_property
     def legacy_odb(self) -> "HashFileDB":
-        from dvc_data.hashfile.db import get_odb
-
-        path = self.path
-        return get_odb(self.fs, path, hash_name="md5-dos2unix", **self.config)
+        pass
 
 
 def _split_legacy_hash_infos(
@@ -141,18 +129,7 @@ class DataCloud:
         return remote.odb
 
     def _log_missing(self, status: "CompareStatusResult"):
-        if status.missing:
-            missing_desc = "\n".join(
-                f"name: {hash_info.obj_name}, {hash_info}"
-                for hash_info in status.missing
-            )
-            logger.warning(
-                (
-                    "Some of the cache files do not exist neither locally "
-                    "nor on remote. Missing cache files:\n%s"
-                ),
-                missing_desc,
-            )
+        pass
 
     def transfer(
         self,
@@ -350,6 +327,4 @@ class DataCloud:
         )
 
     def get_url_for(self, remote, checksum):
-        odb = self.get_remote_odb(remote)
-        path = odb.oid_to_path(checksum)
-        return odb.fs.unstrip_protocol(path)
+        pass

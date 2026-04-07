@@ -15,12 +15,11 @@ def load_json(path, fs=None, **kwargs):
 
 
 def parse_json(text, path, **kwargs):
-    with reraise(json.JSONDecodeError, JSONFileCorruptedError(path)):
-        return json.loads(text, **kwargs) or {}
+    pass
 
 
 def _dump_json(data, stream, **kwargs):
-    return json.dump(data, stream, **kwargs)
+    pass
 
 
 def dump_json(path, data, fs=None, **kwargs):

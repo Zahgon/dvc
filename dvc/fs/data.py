@@ -19,19 +19,17 @@ class DataFileSystem(FileSystem):
     PARAM_CHECKSUM = "md5"
 
     def _prepare_credentials(self, **config):
-        return config
+        pass
 
     @functools.cached_property
     def fs(self) -> "_DataFileSystem":
-        from dvc_data.fs import DataFileSystem as _DataFileSystem
-
-        return _DataFileSystem(**self.fs_args)
+        pass
 
     def getcwd(self):
         return self.fs.getcwd()
 
     def isdvc(self, path, **kwargs):
-        return self.fs.isdvc(path, **kwargs)
+        pass
 
     def from_os_path(self, path):
         if os.path.isabs(path):

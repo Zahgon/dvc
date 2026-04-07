@@ -23,12 +23,7 @@ def _show_ascii(graph: "DiGraph"):
 
 
 def _quote_label(node):
-    label = str(node)
-    # Node names should not contain ":" unless they are quoted with "".
-    # See: https://github.com/pydot/pydot/issues/258.
-    if label[0] != '"' and label[-1] != '"':
-        return f'"{label}"'
-    return label
+    pass
 
 
 def _show_dot(graph: "DiGraph"):
@@ -98,7 +93,7 @@ def _transform(index, outs):
     from dvc.stage import Stage
 
     def _relabel(node) -> str:
-        return node.addressing if isinstance(node, Stage) else str(node)
+        pass
 
     graph = index.outs_graph if outs else index.graph
     return nx.relabel_nodes(graph, _relabel, copy=True)

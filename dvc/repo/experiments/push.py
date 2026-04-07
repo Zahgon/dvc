@@ -160,7 +160,7 @@ def _push(
             raise GitAuthError(str(exc))  # noqa: B904
 
     def group_result(refspec):
-        return results[str(refspec)]
+        pass
 
     pull_result: Mapping[SyncStatus, list[ExpRefInfo]] = group_by(group_result, refs)
 

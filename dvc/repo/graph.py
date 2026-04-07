@@ -13,21 +13,7 @@ T = TypeVar("T")
 
 
 def check_acyclic(graph: "DiGraph") -> None:
-    import networkx as nx
-
-    from dvc.exceptions import CyclicGraphError
-
-    try:
-        edges = nx.find_cycle(graph, orientation="original")
-    except nx.NetworkXNoCycle:
-        return
-
-    stages: set[Stage] = set()
-    for from_node, to_node, _ in edges:
-        stages.add(from_node)
-        stages.add(to_node)
-
-    raise CyclicGraphError(list(stages))
+    pass
 
 
 def get_pipeline(pipelines, node):
@@ -115,69 +101,11 @@ def build_graph(stages, outs_trie=None):
         OverlappingOutputPathsError: output inside output directory
         CyclicGraphError: resulting graph has cycles
     """
-    import networkx as nx
-
-    from dvc.dependency import DatasetDependency
-    from dvc.exceptions import StagePathAsOutputError
-
-    from .trie import build_outs_trie
-
-    graph = nx.DiGraph()
-
-    # Use trie to efficiently find overlapping outs and deps
-    outs_trie = outs_trie or build_outs_trie(stages)
-
-    for stage in stages:
-        out = outs_trie.shortest_prefix(localfs.parts(stage.path)).value
-        if out:
-            raise StagePathAsOutputError(stage, str(out))
-
-    # Building graph
-    graph.add_nodes_from(stages)
-    for stage in stages:
-        if stage.is_repo_import:
-            continue
-        if stage.is_db_import:
-            continue
-
-        for dep in stage.deps:
-            if isinstance(dep, DatasetDependency):
-                continue
-            dep_key = dep.fs.parts(dep.fs_path)
-            overlapping = [n.value for n in outs_trie.prefixes(dep_key)]
-            if outs_trie.has_subtrie(dep_key):
-                overlapping.extend(outs_trie.values(prefix=dep_key))
-
-            graph.add_edges_from((stage, out.stage) for out in overlapping)
-    check_acyclic(graph)
-
-    return graph
+    pass
 
 
 # NOTE: using stage graph instead of just list of stages to make sure that it
 # has already passed all the sanity checks like cycles/overlapping outputs and
 # so on.
 def build_outs_graph(graph, outs_trie):
-    import networkx as nx
-
-    from dvc.dependency import DatasetDependency
-
-    outs_graph = nx.DiGraph()
-
-    outs_graph.add_nodes_from(outs_trie.values())
-    for stage in graph.nodes():
-        if stage.is_repo_import:
-            continue
-        if stage.is_db_import:
-            continue
-        for dep in stage.deps:
-            if isinstance(dep, DatasetDependency):
-                continue
-            dep_key = dep.fs.parts(dep.fs_path)
-            overlapping = [n.value for n in outs_trie.prefixes(dep_key)]
-            if outs_trie.has_subtrie(dep_key):
-                overlapping.extend(outs_trie.values(prefix=dep_key))
-
-            for from_out in stage.outs:
-                outs_graph.add_edges_from((from_out, out) for out in overlapping)
-    return outs_graph
+    pass

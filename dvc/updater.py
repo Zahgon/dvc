@@ -96,25 +96,7 @@ class Updater:
         self._with_lock(self._get_latest_version, "fetching")
 
     def _get_latest_version(self):
-        import json
-
-        import requests
-        from requests.exceptions import RequestException
-
-        url = os.environ.get(DVC_UPDATER_ENDPOINT, self.URL)
-        logger.debug("Checking updates in %s", url)
-        try:
-            resp = requests.get(url, timeout=self.TIMEOUT_GET)
-            info = resp.json()
-        except RequestException as exc:
-            logger.trace("", exc_info=True)
-            logger.debug("Failed to retrieve latest version: %s", exc)
-            return
-
-        logger.trace("received payload: %s (status=%s)", info, resp.status_code)
-        with open(self.updater_file, "w+", encoding="utf-8") as fobj:
-            logger.trace("Saving latest version info to %s", self.updater_file)
-            json.dump(info, fobj)
+        pass
 
     def _notify(self, latest: str, pkg: Optional[str] = PKG) -> None:
         from dvc.ui import ui

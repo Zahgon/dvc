@@ -32,7 +32,7 @@ def generate_description(stage: "Stage") -> str:
         return "Depends on " + part_desc(stage.deps)
 
     def is_plot_or_metric(out: "Output"):
-        return bool(out.plot) or bool(out.metric)
+        pass
 
     desc: list[str] = []
 
@@ -83,9 +83,7 @@ class CmdStageList(CmdBase):
         from dvc.ui import ui
 
         def log_error(relpath: str, exc: Exception):
-            if self.args.fail:
-                raise exc
-            logger.debug("Stages from %s failed to load", relpath)
+            pass
 
         # silence stage collection error by default
         self.repo.stage_collection_error_handler = log_error
@@ -109,11 +107,7 @@ def parse_cmd(commands: list[str]) -> str:
     """
 
     def quote_argument(arg: str):
-        if not arg:
-            return '""'
-        if " " in arg and '"' not in arg:
-            return f'"{arg}"'
-        return arg
+        pass
 
     if len(commands) < 2:
         return " ".join(commands)

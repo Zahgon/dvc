@@ -39,17 +39,7 @@ def contains_symlink_up_to(path: "StrPath", base_path: "StrPath"):
 
 
 def _chmod(func, p, excinfo):  # noqa: ARG001
-    perm = os.lstat(p).st_mode
-    perm |= stat.S_IWRITE
-
-    try:
-        os.chmod(p, perm)
-    except OSError as exc:
-        # broken symlink or file is not owned by us
-        if exc.errno not in [errno.ENOENT, errno.EPERM]:
-            raise
-
-    func(p)
+    pass
 
 
 def _unlink(path, onerror):

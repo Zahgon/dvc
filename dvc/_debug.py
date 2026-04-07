@@ -132,13 +132,7 @@ def debug():
 
 
 def _sigshow(_, frame: Optional["FrameType"]) -> None:
-    import sys
-    from shutil import get_terminal_size
-    from traceback import format_stack
-
-    lines = "\u2015" * get_terminal_size().columns
-    stack = format_stack(frame)
-    print(lines, "\n", *stack, lines, sep="", file=sys.stderr)  # noqa: T201
+    pass
 
 
 @contextmanager

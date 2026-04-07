@@ -21,21 +21,7 @@ class LsColors:
                 self._codes[code] = color
 
     def format(self, entry):
-        text = entry["path"]
-
-        if entry.get("isout", False) and "out" in self._codes:
-            return self._format(text, code="out")
-
-        if entry.get("isdir", False):
-            return self._format(text, code="di")
-
-        if entry.get("isexec", False):
-            return self._format(text, code="ex")
-
-        stem, ext = os.path.splitext(text)
-        if not ext and stem.startswith("."):
-            ext = stem
-        return self._format(text, ext=ext)
+        pass
 
     def _format(self, text, code=None, ext=None):
         val = None

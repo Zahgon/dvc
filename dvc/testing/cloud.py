@@ -41,10 +41,7 @@ class Cloud(ABC):
         pass
 
     def read_text(self, encoding=None, errors=None):
-        if not encoding:
-            encoding = locale.getpreferredencoding(False)
-        assert errors is None
-        return self.read_bytes().decode(encoding)
+        pass
 
     @abstractmethod
     def read_bytes(self):
@@ -78,7 +75,7 @@ class Cloud(ABC):
 
     @staticmethod
     def should_test():
-        return True
+        pass
 
     @staticmethod
     def get_url():

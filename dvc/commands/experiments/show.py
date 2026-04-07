@@ -34,26 +34,11 @@ experiment_types = {
 
 
 def prepare_exp_id(kwargs) -> "RichText":
-    exp_name = kwargs["Experiment"]
-    rev = kwargs["rev"]
-    typ = kwargs.get("typ", "baseline")
-
-    if typ == "baseline" or not exp_name:
-        text = ui.rich_text(exp_name or rev)
-    else:
-        text = ui.rich_text.assemble(rev, " [", (exp_name, "bold"), "]")
-
-    parent = kwargs.get("parent")
-    suff = f" ({parent})" if parent else ""
-    text.append(suff)
-
-    tree = experiment_types[typ]
-    pref = f"{tree} " if tree else ""
-    return ui.rich_text(pref) + text
+    pass
 
 
 def baseline_styler(typ):
-    return {"style": "bold"} if typ == "baseline" else {}
+    pass
 
 
 def show_experiments(
@@ -134,9 +119,7 @@ def _normalize_headers(names, count):
 
 
 def _format_json(item):
-    if isinstance(item, (date, datetime)):
-        return item.isoformat()
-    return encode_exception(item)
+    pass
 
 
 class CmdExperimentsShow(CmdBase):

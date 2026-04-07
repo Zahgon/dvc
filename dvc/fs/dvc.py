@@ -207,14 +207,7 @@ class _DVCFileSystem(AbstractFileSystem):
 
     @functools.cached_property
     def repo(self):
-        if self._repo:
-            return self._repo
-
-        repo = self._make_repo(**self._repo_kwargs)
-
-        self._repo_stack.enter_context(repo)
-        self._repo = repo
-        return repo
+        pass
 
     @functools.cached_property
     def repo_factory(self):
@@ -230,14 +223,7 @@ class _DVCFileSystem(AbstractFileSystem):
 
     @functools.cached_property
     def fsid(self) -> str:
-        from fsspec.utils import tokenize
-
-        from dvc.scm import NoSCM
-
-        return "dvcfs_" + tokenize(
-            self.repo.url or self.repo.root_dir,
-            self.repo.get_rev() if not isinstance(self.repo.scm, NoSCM) else None,
-        )
+        pass
 
     def _get_key(self, path: "StrPath") -> Key:
         path = os.fspath(path)
@@ -249,13 +235,7 @@ class _DVCFileSystem(AbstractFileSystem):
     @functools.cached_property
     def _subrepos_trie(self):
         """Keeps track of each and every path with the corresponding repo."""
-
-        from pygtrie import Trie
-
-        trie = Trie()
-        key = self._get_key(self.repo.root_dir)
-        trie[key] = self.repo
-        return trie
+        pass
 
     def _get_key_from_relative(self, path) -> Key:
         path = self._strip_protocol(path)
@@ -270,25 +250,15 @@ class _DVCFileSystem(AbstractFileSystem):
     @functools.cached_property
     def _datafss(self):
         """Keep a datafs instance of each repo."""
-
-        datafss = {}
-
-        if hasattr(self.repo, "dvc_dir"):
-            key = self._get_key(self.repo.root_dir)
-            datafss[key] = DataFileSystem(index=self.repo.index.data["repo"])
-
-        return datafss
+        pass
 
     @property
     def repo_url(self):
-        return self.repo.url
+        pass
 
     @classmethod
     def _make_repo(cls, **kwargs) -> "Repo":
-        from dvc.repo import Repo
-
-        with Repo.open(uninitialized=True, **kwargs) as repo:
-            return repo
+        pass
 
     def _get_repo(self, key: Key) -> "Repo":
         """Returns repo that the path falls in, using prefix.
@@ -353,27 +323,11 @@ class _DVCFileSystem(AbstractFileSystem):
         return repo, dvc_fs, subkey
 
     def _open(self, path, mode="rb", **kwargs):
-        if mode != "rb":
-            raise OSError(errno.EROFS, os.strerror(errno.EROFS))
-
-        key = self._get_key_from_relative(path)
-        fs_path = self._from_key(key)
-        try:
-            return self.repo.fs.open(fs_path, mode=mode)
-        except FileNotFoundError:
-            _, dvc_fs, subkey = self._get_subrepo_info(key)
-            if not dvc_fs:
-                raise
-
-        dvc_path = _get_dvc_path(dvc_fs, subkey)
-        return dvc_fs.open(dvc_path, mode=mode, cache=kwargs.get("cache", False))
+        pass
 
     def isdvc(self, path, **kwargs) -> bool:
         """Is this entry dvc-tracked?"""
-        try:
-            return self.info(path).get("dvc_info", {}).get("isout", False)
-        except FileNotFoundError:
-            return False
+        pass
 
     def ls(self, path, detail=True, dvc_only=False, **kwargs):  # noqa: C901, PLR0912
         key = self._get_key_from_relative(path)
@@ -669,20 +623,15 @@ class DVCFileSystem(FileSystem):
     PARAM_CHECKSUM = "md5"
 
     def _prepare_credentials(self, **config) -> dict[str, Any]:
-        return config
+        pass
 
     @functools.cached_property
     def fs(self) -> "_DVCFileSystem":
-        return _DVCFileSystem(**self.fs_args)
+        pass
 
     @property
     def immutable(self):
-        from dvc.scm import NoSCM
-
-        if isinstance(self.fs.repo.scm, NoSCM):
-            return False
-
-        return self.fs._repo_kwargs.get("rev") == self.fs.repo.get_rev()
+        pass
 
     def getcwd(self):
         return self.fs.getcwd()
@@ -728,18 +677,18 @@ class DVCFileSystem(FileSystem):
 
     @property
     def fsid(self) -> str:
-        return self.fs.fsid
+        pass
 
     def isdvc(self, path, **kwargs) -> bool:
-        return self.fs.isdvc(path, **kwargs)
+        pass
 
     @property
     def repo(self) -> "Repo":
-        return self.fs.repo
+        pass
 
     @property
     def repo_url(self) -> str:
-        return self.fs.repo_url
+        pass
 
     def from_os_path(self, path: str) -> str:
         if os.path.isabs(path) or (

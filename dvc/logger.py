@@ -32,11 +32,10 @@ def add_logging_level(level_name, level_num, method_name=None):
         level_num = existing_level_num
 
     def log_for_level(self, message, *args, **kwargs):
-        if self.isEnabledFor(level_num):
-            self._log(level_num, message, args, **kwargs)
+        pass
 
     def log_to_root(message, *args, **kwargs):
-        logging.log(level_num, message, *args, **kwargs)  # noqa: LOG015
+        pass
 
     # getLevelName resolves the numeric log level if already defined,
     # otherwise returns a string
@@ -61,7 +60,7 @@ class LoggingException(Exception):  # noqa: N818
 
 def exclude_filter(level: int):
     def filter_fn(record: "logging.LogRecord") -> bool:
-        return record.levelno < level
+        pass
 
     return filter_fn
 
@@ -93,85 +92,27 @@ class ColorFormatter(logging.Formatter):
         self.show_traceback = show_traceback
 
     def format(self, record) -> str:  # noqa: C901
-        record.message = record.getMessage()
-        msg = self.formatMessage(record)
-
-        if record.levelno == logging.INFO:
-            return msg
-
-        ei = record.exc_info
-        if ei:
-            cause = ""
-            if not getattr(record, "tb_only", False):
-                cause = ": ".join(_iter_causes(ei[1]))
-            sep = " - " if msg and cause else ""
-            msg = msg + sep + cause
-
-        asctime = ""
-        verbose = _is_verbose()
-        if verbose:
-            asctime = self.formatTime(record, self.datefmt)
-        if verbose or self.show_traceback:
-            if ei and not record.exc_text:
-                record.exc_text = self.formatException(ei)
-            if record.exc_text:
-                if msg[-1:] != "\n":
-                    msg = msg + "\n"
-                msg = msg + record.exc_text + "\n"
-            if record.stack_info:
-                if msg[-1:] != "\n":
-                    msg = msg + "\n"
-                msg = msg + self.formatStack(record.stack_info) + "\n"
-
-        level = record.levelname
-        if self.log_colors:
-            color = self.color_codes[level]
-            if asctime:
-                asctime = color + asctime + self.reset
-            level = color + level + self.reset
-        return asctime + (" " if asctime else "") + level + ": " + msg
+        pass
 
 
 class LoggerHandler(logging.StreamHandler):
     def handleError(self, record):  # noqa: N802
-        super().handleError(record)
-        raise LoggingException(record)
+        pass
 
     def emit_pretty_exception(self, exc, verbose: bool = False):
-        return exc.__pretty_exc__(verbose=verbose)
+        pass
 
     def emit(self, record):
         """Write to Tqdm's stream so as to not break progress-bars"""
-        try:
-            if record.exc_info:
-                _, exc, *_ = record.exc_info
-                if hasattr(exc, "__pretty_exc__"):
-                    try:
-                        self.emit_pretty_exception(exc, verbose=_is_verbose())
-                        if not _is_verbose():
-                            return
-                    except Exception:  # noqa: BLE001, S110
-                        pass
-
-            msg = self.format(record)
-            Tqdm.write(msg, file=self.stream, end=getattr(self, "terminator", "\n"))
-            self.flush()
-        except (BrokenPipeError, RecursionError):
-            raise
-        except Exception:  # noqa: BLE001
-            self.handleError(record)
+        pass
 
 
 def _is_verbose():
-    return (
-        logging.NOTSET < logging.getLogger("dvc").getEffectiveLevel() <= logging.DEBUG
-    )
+    pass
 
 
 def _iter_causes(exc):
-    while exc:
-        yield str(exc)
-        exc = exc.__cause__
+    pass
 
 
 @contextmanager

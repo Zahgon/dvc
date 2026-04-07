@@ -18,29 +18,11 @@ class CmdRepro(CmdBase):
 
     @property
     def _common_kwargs(self):
-        return {
-            "targets": self.args.targets,
-            "single_item": self.args.single_item,
-            "force": self.args.force,
-            "dry": self.args.dry,
-            "interactive": self.args.interactive,
-            "pipeline": self.args.pipeline,
-            "all_pipelines": self.args.all_pipelines,
-            "downstream": self.args.downstream,
-            "recursive": self.args.recursive,
-            "force_downstream": self.args.force_downstream,
-            "pull": self.args.pull,
-            "allow_missing": self.args.allow_missing,
-            "on_error": self.args.on_error,
-        }
+        pass
 
     @property
     def _repro_kwargs(self):
-        return {
-            "run_cache": not self.args.no_run_cache,
-            "no_commit": self.args.no_commit,
-            "glob": self.args.glob,
-        }
+        pass
 
 
 def add_arguments(repro_parser):

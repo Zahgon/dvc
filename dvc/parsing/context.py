@@ -91,10 +91,7 @@ def _merge(into, update, overwrite):
 
 
 def recurse_not_a_node(data: dict):
-    def func(item):
-        assert not isinstance(item, Node)
-
-    return recurse(func)(data)
+    pass
 
 
 @dataclass
@@ -105,8 +102,7 @@ class Meta:
 
     @staticmethod
     def update_path(meta: "Meta", path: Union[str, int]):
-        dpaths = [*meta.dpaths, str(path)]
-        return replace(meta, dpaths=dpaths)
+        pass
 
     def __str__(self):
         string = self.source or "<local>"
@@ -118,7 +114,7 @@ class Meta:
 
 
 def _default_meta() -> Meta:
-    return Meta()
+    pass
 
 
 class Node:
@@ -149,7 +145,7 @@ class Value(Node):
 
     @property
     def value(self):
-        return self._value
+        pass
 
 
 PRIMITIVES = (int, float, str, bytes, bool)
@@ -164,23 +160,11 @@ class Container(Node, ABC):  # noqa: PLW1641
         self.meta = meta or _default_meta()
 
     def _convert(self, key, value):
-        meta = Meta.update_path(self.meta, key)
-        return self._convert_with_meta(value, meta)
+        pass
 
     @staticmethod
     def _convert_with_meta(value, meta: Optional[Meta] = None):
-        if value is None or isinstance(value, PRIMITIVES):
-            assert meta
-            return Value(value, meta=meta)
-        if isinstance(value, Node):
-            return value
-        if isinstance(value, (list, dict)):
-            assert meta
-            if isinstance(value, dict):
-                return CtxDict(value, meta=meta)
-            return CtxList(value, meta=meta)
-        msg = f"Unsupported value of type '{type(value).__name__}' in '{meta}'"
-        raise TypeError(msg)
+        pass
 
     def __repr__(self):
         return repr(self.data)
@@ -238,14 +222,14 @@ class CtxList(Container, MutableSequence):
         self.extend(values)
 
     def insert(self, index: int, value):
-        self.data.insert(index, self._convert(index, value))
+        pass
 
     def get_sources(self):
         return {self.meta.source: self.meta.path()}
 
     @property
     def value(self):
-        return [node.value for node in self]
+        pass
 
     def __deepcopy__(self, _):
         # optimization: we don't support overriding a list
@@ -280,7 +264,7 @@ class CtxDict(Container, MutableMapping):
 
     @property
     def value(self):
-        return {key: node.value for key, node in self.items()}
+        pass
 
     def __deepcopy__(self, _):
         new = CtxDict()
@@ -467,31 +451,11 @@ class Context(CtxDict):
         and support proper namespacing so that we could support `env` features.
         But for now, just `item` and `key`, this should do.
         """
-        # using dict to make the error messages ordered
-        new = dict.fromkeys([key for key in keys if key not in self._reserved_keys])
-        self._reserved_keys.update(new)
-        try:
-            yield
-        finally:
-            for key in new:
-                self._reserved_keys.pop(key)
+        pass
 
     @contextmanager
     def set_temporarily(self, to_set: DictStr, reserve: bool = False):
-        cm = self.reserved(*to_set) if reserve else nullcontext()
-
-        non_existing = frozenset(to_set.keys() - self.keys())
-        prev = {key: self[key] for key in to_set if key not in non_existing}
-        temp = CtxDict(to_set)
-        self.update(temp)
-
-        try:
-            with cm:
-                yield
-        finally:
-            self.update(prev)
-            for key in non_existing:
-                self.data.pop(key, None)
+        pass
 
     def resolve(
         self,

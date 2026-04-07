@@ -108,21 +108,19 @@ class BaseStashQueue(ABC):
 
     @cached_property
     def stash(self) -> ExpStash:
-        return ExpStash(self.scm, self.ref)
+        pass
 
     @cached_property
     def failed_stash(self) -> Optional[ExpStash]:
-        return ExpStash(self.scm, self.failed_ref) if self.failed_ref else None
+        pass
 
     @cached_property
     def pid_dir(self) -> str:
-        assert self.repo.tmp_dir is not None
-        return os.path.join(self.repo.tmp_dir, EXEC_TMP_DIR, EXEC_PID_DIR)
+        pass
 
     @cached_property
     def args_file(self) -> str:
-        assert self.repo.tmp_dir is not None
-        return os.path.join(self.repo.tmp_dir, BaseExecutor.PACKED_ARGS_FILE)
+        pass
 
     @abstractmethod
     def put(self, *args, **kwargs) -> QueueEntry:
@@ -435,13 +433,7 @@ class BaseStashQueue(ABC):
     @staticmethod
     def _format_new_params_msg(new_params, config_path):
         """Format an error message for when new parameters are identified"""
-        new_param_count = len(new_params)
-        pluralise = "s are" if new_param_count > 1 else " is"
-        param_list = ", ".join(new_params)
-        return (
-            f"{new_param_count} parameter{pluralise} missing "
-            f"from '{config_path}': {param_list}"
-        )
+        pass
 
     def _update_params(self, params: dict[str, list[str]], no_hydra: bool = False):
         """Update param files with the provided `Hydra Override`_ patterns.
@@ -626,20 +618,7 @@ class BaseStashQueue(ABC):
             entry: Failed queue entry to add. ``entry.stash_rev`` must be a
                 valid Git stash commit.
         """
-        if self.failed_stash is not None:
-            assert entry.head_rev
-            logger.debug("Stashing failed exp '%s'", entry.stash_rev[:7])
-            msg = self.failed_stash.format_message(
-                entry.head_rev,
-                baseline_rev=entry.baseline_rev,
-                name=entry.name,
-                branch=entry.branch,
-            )
-            self.scm.set_ref(
-                self.failed_stash.ref,
-                entry.stash_rev,
-                message=f"commit: {msg}",
-            )
+        pass
 
     @abstractmethod
     def collect_active_data(

@@ -143,20 +143,7 @@ class WorkspaceQueue(BaseStashQueue):
 
     @property
     def _active_pid(self) -> Optional[int]:
-        from dvc_task.proc.process import ProcessInfo
-
-        assert self._EXEC_NAME
-        name = self._EXEC_NAME
-        try:
-            proc_info = ProcessInfo.load(self._proc_info_path(name))
-            pid = proc_info.pid
-            if psutil.pid_exists(pid):
-                return pid
-            logger.debug("Workspace exec PID '%d' no longer exists, removing.", pid)
-            remove(self._proc_info_path(name))
-        except (FileNotFoundError, json.JSONDecodeError):
-            pass
-        return None
+        pass
 
     @staticmethod
     def collect_executor(

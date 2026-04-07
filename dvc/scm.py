@@ -126,21 +126,7 @@ class TqdmGit(Tqdm):
         self._last_phase = None
 
     def update_git(self, event: "GitProgressEvent") -> None:
-        phase, completed, total, message, *_ = event
-        if phase:
-            message = (phase + " | " + message) if message else phase
-        if message:
-            self.set_msg(message)
-        force_refresh = (  # force-refresh progress bar when:
-            (total and completed and completed >= total)  # the task completes
-            or total != self.total  # the total changes
-            or phase != self._last_phase  # or, the phase changes
-        )
-        if completed is not None:
-            self.update_to(completed, total)
-        if force_refresh:
-            self.refresh()
-        self._last_phase = phase
+        pass
 
 
 def clone(url: str, to_path: str, **kwargs):
@@ -247,10 +233,7 @@ def iter_revs(
             )
 
             def _time_filter(rev):
-                try:
-                    return scm.resolve_commit(rev).commit_time >= commit_datestamp
-                except _SCMError:
-                    return True
+                pass
 
             results.extend(filter(_time_filter, scm.list_all_commits()))
 

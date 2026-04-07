@@ -59,10 +59,7 @@ class SCMContext:
 
     def track_changed_files(self) -> None:
         """Stage files that have changed."""
-        if not self.files_to_track:
-            return None
-        logger.debug("Staging files: %s", self.files_to_track)
-        return self.add(self.files_to_track)
+        pass
 
     def ignore(self, path: str) -> None:
         from scmrepo.exceptions import FileNotInRepoError

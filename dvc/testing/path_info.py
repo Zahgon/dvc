@@ -169,7 +169,7 @@ class URLInfo(_BasePath):
 
     @property
     def _base_parts(self):
-        return (self.scheme, self.host, self.user, self.port)
+        pass
 
     @property
     def parts(self):
@@ -180,7 +180,7 @@ class URLInfo(_BasePath):
 
     @cached_property
     def url(self) -> str:
-        return f"{self.scheme}://{self.netloc}{self._spath}"
+        pass
 
     def __str__(self):
         return self.url
@@ -204,7 +204,7 @@ class URLInfo(_BasePath):
         return self.replace(path=posixpath.join(self._spath, other))
 
     def joinpath(self, *args):
-        return self.replace(path=posixpath.join(self._spath, *args))
+        pass
 
     __truediv__ = __div__
 
@@ -222,16 +222,11 @@ class URLInfo(_BasePath):
 
     @cached_property
     def netloc(self) -> str:
-        netloc = self.host
-        if self.user:
-            netloc = self.user + "@" + netloc
-        if self.port and int(self.port) != self.DEFAULT_PORTS.get(self.scheme):
-            netloc += ":" + str(self.port)
-        return netloc
+        pass
 
     @property
     def bucket(self) -> str:
-        return self.netloc
+        pass
 
     @property
     def parent(self):
@@ -322,7 +317,7 @@ class HTTPURLInfo(URLInfo):
 
     @property
     def _extra_parts(self):
-        return (self.params, self.query, self.fragment)
+        pass
 
     @property
     def parts(self):
@@ -330,14 +325,7 @@ class HTTPURLInfo(URLInfo):
 
     @cached_property
     def url(self) -> str:
-        return "{}://{}{}{}{}{}".format(
-            self.scheme,
-            self.netloc,
-            self._spath,
-            (";" + self.params) if self.params else "",
-            ("?" + self.query) if self.query else "",
-            ("#" + self.fragment) if self.fragment else "",
-        )
+        pass
 
     def __eq__(self, other):
         if isinstance(other, (str, bytes)):
@@ -353,6 +341,4 @@ class HTTPURLInfo(URLInfo):
 class WebDAVURLInfo(URLInfo):
     @cached_property
     def url(self) -> str:
-        return "{}://{}{}".format(
-            self.scheme.replace("webdav", "http"), self.netloc, self._spath
-        )
+        pass

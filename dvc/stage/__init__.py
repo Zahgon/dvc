@@ -176,32 +176,19 @@ class Stage(params.StageParams):
 
     @property
     def dvcfile(self) -> Union["ProjectFile", "SingleStageFile"]:
-        if self.path and self._dvcfile and self.path == self._dvcfile.path:
-            return self._dvcfile
-
-        if not self.path:
-            raise DvcException(
-                "Stage does not have any path set and is detached from dvcfile."
-            )
-
-        from dvc.dvcfile import load_file
-
-        self._dvcfile = load_file(self.repo, self.path)
-        return self._dvcfile
+        pass
 
     @dvcfile.setter
     def dvcfile(self, dvcfile: Union["ProjectFile", "SingleStageFile"]) -> None:
-        self._dvcfile = dvcfile
+        pass
 
     @property
     def params(self) -> list["ParamsDependency"]:
-        from dvc.dependency import ParamsDependency
-
-        return [dep for dep in self.deps if isinstance(dep, ParamsDependency)]
+        pass
 
     @property
     def metrics(self) -> list["Output"]:
-        return [out for out in self.outs if out.metric]
+        pass
 
     def __repr__(self):
         return f"Stage: '{self.addressing}'"
@@ -215,7 +202,7 @@ class Stage(params.StageParams):
         Useful for alternative presentations where we don't need
         `Stage:` prefix.
         """
-        return self.relpath if self.path else "No path"
+        pass
 
     def __hash__(self):
         return hash(self.path_in_repo)
@@ -229,7 +216,7 @@ class Stage(params.StageParams):
 
     @cached_property
     def path_in_repo(self) -> str:
-        return relpath(self.path, self.repo.root_dir)
+        pass
 
     @cached_property
     def relpath(self) -> str:
@@ -238,7 +225,7 @@ class Stage(params.StageParams):
     @property
     def is_data_source(self) -> bool:
         """Whether the DVC file was created with `dvc add` or `dvc import`"""
-        return self.cmd is None
+        pass
 
     @property
     def is_callback(self) -> bool:
@@ -246,12 +233,12 @@ class Stage(params.StageParams):
         A callback stage is always considered as changed,
         so it runs on every `dvc repro` call.
         """
-        return self.cmd and not any((self.deps, self.outs))
+        pass
 
     @property
     def is_import(self) -> bool:
         """Whether the DVC file was created with `dvc import`."""
-        return not self.cmd and len(self.deps) == 1 and len(self.outs) == 1
+        pass
 
     @property
     def is_partial_import(self) -> bool:
@@ -259,35 +246,19 @@ class Stage(params.StageParams):
         Whether the DVC file was created using `dvc import --no-download`
         or `dvc import-url --no-download`.
         """
-        return self.is_import and (not self.outs[0].hash_info)
+        pass
 
     @property
     def is_repo_import(self) -> bool:
-        if not self.is_import:
-            return False
-
-        from dvc.dependency import RepoDependency
-
-        return isinstance(self.deps[0], RepoDependency)
+        pass
 
     @property
     def is_db_import(self) -> bool:
-        if not self.is_import:
-            return False
-
-        from dvc.dependency import DbDependency
-
-        return isinstance(self.deps[0], DbDependency)
+        pass
 
     @property
     def is_versioned_import(self) -> bool:
-        from dvc.dependency import DbDependency
-
-        return (
-            self.is_import
-            and not isinstance(self.deps[0], DbDependency)
-            and self.deps[0].fs.version_aware
-        )
+        pass
 
     def short_description(self) -> Optional["str"]:
         desc: Optional[str] = None
@@ -789,11 +760,7 @@ class PipelineStage(Stage):
 
     @property
     def addressing(self):
-        from dvc.dvcfile import PROJECT_FILE
-
-        if self.path and self.relpath == PROJECT_FILE:
-            return self.name
-        return f"{super().addressing}:{self.name}"
+        pass
 
     def reload(self) -> Stage:
         from dvc.dvcfile import ProjectFile

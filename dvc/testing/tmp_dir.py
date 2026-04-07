@@ -57,15 +57,15 @@ class TmpDir(pathlib.Path):
 
     @property
     def fs_path(self):
-        return os.fspath(self)
+        pass
 
     @property
     def url(self):
-        return self.fs_path
+        pass
 
     @property
     def config(self):
-        return {"url": self.url}
+        pass
 
     if sys.version_info < (3, 12):
 
@@ -224,15 +224,10 @@ class TmpDir(pathlib.Path):
         # NOTE: on windows we'll get PermissionError instead of
         # IsADirectoryError when we try to `open` a directory, so we can't
         # rely on exception flow control
-        if self.is_dir():
-            return {
-                path.name: path.read_text(*args, **kwargs) for path in self.iterdir()
-            }
-        kwargs.setdefault("encoding", "utf-8")  # type: ignore[call-overload]
-        return super().read_text(*args, **kwargs)
+        pass
 
     def oid_to_path(self, hash_):
-        return str(self / hash_[0:2] / hash_[2:])
+        pass
 
     def dump(self, *args, **kwargs):
         return serialize.DUMPERS[self.suffix](self, *args, **kwargs)
@@ -252,12 +247,7 @@ class TmpDir(pathlib.Path):
 
 
 def make_subrepo(dir_: TmpDir, scm, config=None):
-    dir_.mkdir(parents=True, exist_ok=True)
-    with dir_.chdir():
-        dir_.scm = scm
-        dir_.init(dvc=True, subdir=True)
-        if config:
-            dir_.add_remote(config=config)
+    pass
 
 
 def _coerce_filenames(filenames):

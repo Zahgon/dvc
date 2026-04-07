@@ -11,28 +11,19 @@ class TOMLFileCorruptedError(ParseError):
 
 
 def load_toml(path, fs=None, **kwargs):
-    return _load_data(path, parser=parse_toml, fs=fs, **kwargs)
+    pass
 
 
 def _parse_toml(text, path):
-    from tomlkit import loads
-    from tomlkit.exceptions import ParseError as TomlkitParseError
-
-    with reraise(TomlkitParseError, TOMLFileCorruptedError(path)):
-        return loads(text)
+    pass
 
 
 def parse_toml(text, path, preserve_comments=False):
-    rval = _parse_toml(text, path)
-
-    if preserve_comments:
-        return rval
-
-    return rval.unwrap()
+    pass
 
 
 def parse_toml_for_update(text, path):
-    return parse_toml(text, path, preserve_comments=True)
+    pass
 
 
 def _dump(data, stream, sort_keys=False):
@@ -42,10 +33,9 @@ def _dump(data, stream, sort_keys=False):
 
 
 def dump_toml(path, data, fs=None, **kwargs):
-    return _dump_data(path, data, dumper=_dump, fs=fs, **kwargs)
+    pass
 
 
 @contextmanager
 def modify_toml(path, fs=None):
-    with _modify_data(path, parse_toml_for_update, _dump, fs=fs) as d:
-        yield d
+    pass

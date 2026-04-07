@@ -35,7 +35,7 @@ class LockBase(ABC):
 
     @property
     def lockfile(self):
-        return self._lockfile
+        pass
 
     @abstractmethod
     def lock(self):
@@ -73,7 +73,7 @@ class LockNoop(LockBase):
 
     @property
     def is_locked(self):
-        return self._lock
+        pass
 
     def __enter__(self):
         self.lock()
@@ -97,7 +97,7 @@ class Lock(LockBase):
 
     @property
     def files(self):
-        return [self._lockfile]
+        pass
 
     def _do_lock(self):
         try:
@@ -148,7 +148,7 @@ class Lock(LockBase):
 
     @property
     def is_locked(self):
-        return bool(self._lock)
+        pass
 
     def __enter__(self):
         self.lock()
@@ -208,13 +208,7 @@ class HardlinkLock(flufl.lock.Lock, LockBase):
             raise LockError(FAILED_TO_LOCK_MESSAGE)  # noqa: B904
 
     def _set_claimfile(self):
-        super()._set_claimfile()
-
-        if self._tmp_dir is not None:
-            # Under Windows file path length is limited so we hash it
-            hasher = hashlib.md5(self._claimfile.encode(), usedforsecurity=False)
-            filename = hasher.hexdigest()
-            self._claimfile = os.path.join(self._tmp_dir, filename + ".lock")
+        pass
 
 
 def make_lock(lockfile, tmp_dir=None, friendly=False, hardlink_lock=False, wait=False):

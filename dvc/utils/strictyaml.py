@@ -61,22 +61,11 @@ def _prepare_message(message: str) -> "RichText":
 
 
 def _prepare_cause(cause: str) -> "RichText":
-    return ui.rich_text(cause, style="bold")
+    pass
 
 
 def _prepare_code_snippets(code: str, start_line: int = 1, **kwargs: Any) -> "Syntax":
-    from rich.syntax import Syntax
-
-    kwargs.setdefault("start_line", start_line)
-    return Syntax(
-        code,
-        "yaml",
-        theme="ansi_dark",
-        word_wrap=True,
-        line_numbers=True,
-        indent_guides=True,
-        **kwargs,
-    )
+    pass
 
 
 class YAMLSyntaxError(PrettyDvcException, YAMLFileCorruptedError):
@@ -107,20 +96,15 @@ class YAMLSyntaxError(PrettyDvcException, YAMLFileCorruptedError):
         source = self.yaml_text.splitlines()
 
         def prepare_linecol(mark: "StreamMark") -> str:
-            return f"in line {mark.line + 1}, column {mark.column + 1}"
+            pass
 
         def prepare_message(
             message: str, mark: Optional["StreamMark"] = None
         ) -> "RichText":
-            cause = ", ".join(
-                [message.capitalize(), prepare_linecol(mark) if mark else ""]
-            )
-            return _prepare_cause(cause)
+            pass
 
         def prepare_code(mark: "StreamMark") -> "Syntax":
-            line = mark.line + 1
-            code = "" if line > len(source) else source[line - 1]
-            return _prepare_code_snippets(code, line)
+            pass
 
         lines: list[object] = []
         if hasattr(exc, "context"):
@@ -179,21 +163,7 @@ def determine_linecol(
     number of steps upward to just 5. If it does not find any linecols, it'll
     abort.
     """
-    from dpath import get
-
-    step = 1
-    line, col = None, None
-    while paths and step < max_steps:
-        value = get(data, paths, default=None)
-        if value is not None:
-            with suppress(AttributeError, TypeError):
-                line = value.lc.line + 1  # type: ignore[attr-defined]
-                col = value.lc.col + 1  # type: ignore[attr-defined]
-                break
-        step += 1
-        *paths, _ = paths
-
-    return line, col, step
+    pass
 
 
 class YAMLValidationError(PrettyDvcException):
@@ -216,28 +186,7 @@ class YAMLValidationError(PrettyDvcException):
         super().__init__(f"{message}")
 
     def _prepare_context(self, data: typing.Mapping) -> list[object]:
-        lines: list[object] = []
-        for index, error in enumerate(self.exc.errors):
-            if index and lines[-1]:
-                lines.append("")
-            line, col, step = determine_linecol(data, error.path)
-            parts = [error.error_message]
-            if error.path:
-                parts.append("in " + " -> ".join(str(p) for p in error.path))
-            if line:
-                parts.append(f"line {line}")
-            if col:
-                parts.append(f"column {col}")
-            lines.append(_prepare_cause(", ".join(parts)))
-
-            if line:
-                # we show one line above the error
-                # we try to show few more lines if we could not
-                # reliably figure out where the error was
-                lr = (line - 1, line + step - 1)
-                code = _prepare_code_snippets(self.text, line_range=lr)
-                lines.append(code)
-        return lines
+        pass
 
     def __pretty_exc__(self, **kwargs: Any) -> None:
         """Prettify exception message."""

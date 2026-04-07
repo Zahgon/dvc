@@ -48,11 +48,11 @@ def is_valid_filename(path):
 
 
 def is_dvc_file(path):
-    return os.path.isfile(path) and (is_valid_filename(path) or is_lock_file(path))
+    pass
 
 
 def is_lock_file(path):
-    return os.path.basename(path) == LOCK_FILE
+    pass
 
 
 def is_git_ignored(repo, path):
@@ -182,13 +182,11 @@ class SingleStageFile(FileMixin):
 
     @property
     def stage(self) -> "Stage":
-        data, raw = self._load()
-        return self.LOADER.load_stage(self, data, raw)
+        pass
 
     @property
     def stages(self) -> LOADER:
-        data, raw = self._load()
-        return self.LOADER(self, data, raw)
+        pass
 
     def dump(self, stage, **kwargs) -> None:
         """Dumps given stage appropriately in the dvcfile."""
@@ -228,7 +226,7 @@ class ProjectFile(FileMixin):
 
     @property
     def _lockfile(self):
-        return Lockfile(self.repo, os.path.splitext(self.path)[0] + ".lock")
+        pass
 
     def _reset(self):
         self.__dict__.pop("contents", None)
@@ -320,46 +318,43 @@ class ProjectFile(FileMixin):
 
     @cached_property
     def contents(self) -> dict[str, Any]:
-        return self._load()[0]
+        pass
 
     @cached_property
     def lockfile_contents(self) -> dict[str, Any]:
-        return self._lockfile.load()
+        pass
 
     @cached_property
     def resolver(self) -> "DataResolver":
-        from .parsing import DataResolver
-
-        wdir = self.repo.fs.parent(self.path)
-        return DataResolver(self.repo, wdir, self.contents)
+        pass
 
     @cached_property
     def stages(self) -> LOADER:
-        return self.LOADER(self, self.contents, self.lockfile_contents)
+        pass
 
     @property
     def artifacts(self) -> dict[str, Optional[dict[str, Any]]]:
-        return self.resolver.resolve_artifacts()
+        pass
 
     @property
     def metrics(self) -> list[str]:
-        return self.resolver.resolve_metrics()
+        pass
 
     @property
     def params(self) -> list[str]:
-        return self.resolver.resolve_params()
+        pass
 
     @property
     def plots(self) -> list[Any]:
-        return self.resolver.resolve_plots()
+        pass
 
     @property
     def datasets(self) -> list[dict[str, Any]]:
-        return self.resolver.resolve_datasets()
+        pass
 
     @property
     def datasets_lock(self) -> list[dict[str, Any]]:
-        return self.lockfile_contents.get("datasets", [])
+        pass
 
     def remove(self, force=False):
         if not force:

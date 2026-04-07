@@ -37,9 +37,7 @@ class StageLoader(Mapping):
 
     @cached_property
     def lockfile_data(self) -> dict[str, Any]:
-        if not self._lockfile_data:
-            logger.debug("Lockfile for '%s' not found", self.dvcfile.relpath)
-        return self._lockfile_data
+        pass
 
     @staticmethod
     def fill_from_lock(stage, lock_data=None):
@@ -84,47 +82,14 @@ class StageLoader(Mapping):
 
     @classmethod
     def load_stage(cls, dvcfile: "ProjectFile", name, stage_data, lock_data=None):
-        assert all([name, dvcfile, dvcfile.repo, dvcfile.path])
-        assert stage_data
-        assert isinstance(stage_data, dict)
-
-        path, wdir = resolve_paths(
-            dvcfile.repo.fs, dvcfile.path, stage_data.get(Stage.PARAM_WDIR)
-        )
-        stage = loads_from(PipelineStage, dvcfile.repo, path, wdir, stage_data)
-        stage.name = name
-        stage.desc = stage_data.get(Stage.PARAM_DESC)
-        stage.meta = stage_data.get(Stage.PARAM_META)
-
-        deps = project(stage_data, [stage.PARAM_DEPS, stage.PARAM_PARAMS])
-        fill_stage_dependencies(stage, **deps)
-
-        outs = project(
-            stage_data,
-            [
-                stage.PARAM_OUTS,
-                stage.PARAM_METRICS,
-                stage.PARAM_PLOTS,
-            ],
-        )
-        stage.outs = lcat(
-            output.load_from_pipeline(stage, data, typ=key)
-            for key, data in outs.items()
-        )
-
-        if lock_data:
-            stage.cmd_changed = lock_data.get(Stage.PARAM_CMD) != stage.cmd
-
-        cls.fill_from_lock(stage, lock_data)
-        return stage
+        pass
 
     @once
     def lockfile_needs_update(self):
         # if lockfile does not have all of the entries that dvc.yaml says it
         # should have, provide a debug message once
 
-        lockfile = self.dvcfile._lockfile.relpath
-        logger.debug("Lockfile '%s' needs to be updated.", lockfile)
+        pass
 
     def __getitem__(self, name):
         if not name:
@@ -198,14 +163,7 @@ class SingleStageLoader(Mapping):
         d: dict[str, Any],
         stage_text: Optional[str],
     ) -> Stage:
-        path, wdir = resolve_paths(
-            dvcfile.repo.fs, dvcfile.path, d.get(Stage.PARAM_WDIR)
-        )
-        stage = loads_from(Stage, dvcfile.repo, path, wdir, d)
-        stage._stage_text = stage_text
-        stage.deps = dependency.loadd_from(stage, d.get(Stage.PARAM_DEPS) or [])
-        stage.outs = output.loadd_from(stage, d.get(Stage.PARAM_OUTS) or [])
-        return stage
+        pass
 
     def __iter__(self):
         return iter([None])

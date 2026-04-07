@@ -79,7 +79,7 @@ class RichCallback(Callback):
 
     @cached_property
     def task(self) -> "TaskID":
-        return self.progress.add_task(**self._task_kwargs)  # type: ignore[arg-type]
+        pass
 
     def close(self):
         if self._transient:

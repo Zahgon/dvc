@@ -210,12 +210,7 @@ def _sort_exp(
     from funcy import first
 
     def _sort(exp_range: "ExpRange"):
-        exp = first(exp_range.revs)
-        if not exp:
-            return True
-        data = exp.data.dumpd().get(typ, {}).get(sort_path, {}).get("data", {})
-        val = flatten(data).get(sort_name)
-        return val is None, val
+        pass
 
     return sorted(experiments, key=_sort, reverse=reverse)
 
@@ -324,7 +319,7 @@ class _DataNames(NamedTuple):
 
     @property
     def sorted_deps(self):
-        return sorted(self.deps)
+        pass
 
     def update(self, other: "_DataNames"):
         def _update_d(

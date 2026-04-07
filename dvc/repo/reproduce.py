@@ -110,14 +110,7 @@ def plan_repro(
 
 
 def _reproduce_stage(stage: "Stage", **kwargs) -> Optional["Stage"]:
-    if stage.frozen and not stage.is_import:
-        msg = "%s is frozen. Its dependencies are not going to be reproduced."
-        logger.warning(msg, stage)
-
-    ret = stage.reproduce(**kwargs)
-    if ret and not kwargs.get("dry", False):
-        stage.dump(update_pipeline=False)
-    return ret
+    pass
 
 
 def _get_upstream_downstream_nodes(

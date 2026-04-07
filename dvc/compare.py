@@ -34,7 +34,7 @@ class TabularData(MutableSequence[Sequence["CellT"]]):
 
     @property
     def columns(self) -> list[Column]:
-        return list(map(self.column, self.keys()))
+        pass
 
     def is_protected(self, col_name) -> bool:
         return col_name in self._protected
@@ -70,8 +70,7 @@ class TabularData(MutableSequence[Sequence["CellT"]]):
             self.append(row)
 
     def insert(self, index: int, value: Sequence["CellT"]) -> None:
-        for val, col in self._iter_col_row(value):
-            col.insert(index, val)
+        pass
 
     def __iter__(self) -> Iterator[list["CellT"]]:
         return map(list, zip(*self.columns))
@@ -118,7 +117,7 @@ class TabularData(MutableSequence[Sequence["CellT"]]):
 
     @property
     def shape(self) -> tuple[int, int]:
-        return len(self.columns), len(self)
+        pass
 
     def drop(self, *col_names: str) -> None:
         for col in col_names:
@@ -185,43 +184,7 @@ class TabularData(MutableSequence[Sequence["CellT"]]):
         how="any",
         subset: Optional[Iterable[str]] = None,
     ):
-        if axis not in ["rows", "cols"]:
-            raise ValueError(
-                f"Invalid 'axis' value {axis}.Choose one of ['rows', 'cols']"
-            )
-        if how not in ["any", "all"]:
-            raise ValueError(f"Invalid 'how' value {how}. Choose one of ['any', 'all']")
-
-        match_line: set = set()
-        match_any = True
-        if how == "all":
-            match_any = False
-
-        for n_row, row in enumerate(self):
-            for n_col, col in enumerate(row):
-                if subset and self.keys()[n_col] not in subset:
-                    continue
-                if (col == self._fill_value) is match_any:
-                    if axis == "rows":
-                        match_line.add(n_row)
-                        break
-                    match_line.add(self.keys()[n_col])
-
-        to_drop = match_line
-        if how == "all":
-            if axis == "rows":
-                to_drop = set(range(len(self)))
-            else:
-                to_drop = set(self.keys())
-            to_drop -= match_line
-
-        if axis == "rows":
-            for name in self.keys():
-                self._columns[name] = Column(
-                    [x for n, x in enumerate(self._columns[name]) if n not in to_drop]
-                )
-        else:
-            self.drop(*to_drop)
+        pass
 
     def drop_duplicates(  # noqa: C901
         self,

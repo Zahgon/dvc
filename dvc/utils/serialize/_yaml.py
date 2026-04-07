@@ -64,9 +64,7 @@ def dump_yaml(path, data, fs=None, **kwargs):
 
 
 def loads_yaml(s, typ="safe"):
-    from ruamel.yaml import YAML
-
-    return YAML(typ=typ).load(s)
+    pass
 
 
 def dumps_yaml(d):

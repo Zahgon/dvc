@@ -42,10 +42,7 @@ def _file_field(*args):
 
 
 def _find(filename: str, field: str, data_series: list[tuple[str, str, Any]]):
-    for data_file, data_field, data in data_series:
-        if data_file == filename and data_field == field:
-            return data_file, data_field, data
-    return None
+    pass
 
 
 def _verify_field(file2datapoints: dict[str, list], filename: str, field: str):

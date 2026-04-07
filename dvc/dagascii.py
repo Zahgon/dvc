@@ -29,12 +29,12 @@ class VertexViewer:
     @property
     def h(self):
         """Height of the box."""
-        return self._h
+        pass
 
     @property
     def w(self):
         """Width of the box."""
-        return self._w
+        pass
 
 
 class AsciiCanvas:

@@ -25,10 +25,7 @@ logger = logger.getChild(__name__)
 # for files, if our version's checksum (etag) matches the latest remote
 # checksum, we do not need to push, even if the version IDs don't match
 def _meta_checksum(fs: "FileSystem", meta: "Meta") -> Any:
-    if not meta or meta.isdir:
-        return meta
-    assert fs.PARAM_CHECKSUM
-    return getattr(meta, fs.PARAM_CHECKSUM)
+    pass
 
 
 def worktree_view_by_remotes(
@@ -92,9 +89,7 @@ def worktree_view(
 def _get_remote(
     repo: "Repo", name: Optional[str], default: "Remote", command: str
 ) -> "Remote":
-    if name in (None, default.name):
-        return default
-    return repo.cloud.get_remote(name, command)
+    pass
 
 
 def _merge_push_meta(  # noqa: C901

@@ -38,10 +38,7 @@ class BaseLocalExecutor(BaseExecutor):
 
     @property
     def git_url(self) -> str:
-        root_dir = os.path.abspath(self.root_dir)
-        if os.name == "nt":
-            root_dir = root_dir.replace(os.sep, "/")
-        return f"file://{root_dir}"
+        pass
 
     @cached_property
     def scm(self) -> Union["Git", "NoSCM"]:

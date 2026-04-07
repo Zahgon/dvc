@@ -10,19 +10,7 @@ from dvc.repo import Repo
 
 @contextmanager
 def _wrap_exceptions(repo, url):
-    from dvc.config import NoRemoteError
-    from dvc.exceptions import NoOutputInExternalRepoError, NoRemoteInExternalRepoError
-
-    try:
-        yield
-    except NoRemoteError as exc:
-        raise NoRemoteInExternalRepoError(url) from exc
-    except OutputNotFoundError as exc:
-        if exc.repo is repo:
-            raise NoOutputInExternalRepoError(exc.output, repo.root_dir, url) from exc
-        raise
-    except FileMissingError as exc:
-        raise PathMissingError(exc.path, url) from exc
+    pass
 
 
 def get_url(
@@ -239,20 +227,7 @@ def open(  # noqa: A001
         https://docs.python.org/3/glossary.html#term-file-object
 
     """
-    if "r" not in mode:
-        raise ValueError("Only reading `mode` is supported.")
-
-    args = (path,)
-    kwargs = {
-        "repo": repo,
-        "remote": remote,
-        "rev": rev,
-        "mode": mode,
-        "encoding": encoding,
-        "config": config,
-        "remote_config": remote_config,
-    }
-    return _OpenContextManager(_open, args, kwargs)
+    pass
 
 
 def _open(
@@ -265,41 +240,7 @@ def _open(
     config=None,
     remote_config=None,
 ):
-    repo_kwargs: dict[str, Any] = {
-        "subrepos": True,
-        "uninitialized": True,
-        "remote": remote,
-        "config": config,
-        "remote_config": remote_config,
-    }
-
-    with Repo.open(repo, rev=rev, **repo_kwargs) as _repo:
-        with _wrap_exceptions(_repo, path):
-            import os
-            from typing import TYPE_CHECKING, Union
-
-            from dvc.exceptions import IsADirectoryError as DvcIsADirectoryError
-            from dvc.fs.data import DataFileSystem
-            from dvc.fs.dvc import DVCFileSystem
-
-            if TYPE_CHECKING:
-                from dvc.fs import FileSystem
-
-            fs: Union[FileSystem, DataFileSystem, DVCFileSystem]
-            if os.path.isabs(path):
-                fs = DataFileSystem(index=_repo.index.data["local"])
-                fs_path = path
-            else:
-                fs = DVCFileSystem(repo=_repo, subrepos=True)
-                fs_path = fs.from_os_path(path)
-
-            try:
-                with fs.open(fs_path, mode=mode, encoding=encoding) as fobj:
-                    yield fobj
-            except FileNotFoundError as exc:
-                raise FileMissingError(path) from exc
-            except IsADirectoryError as exc:
-                raise DvcIsADirectoryError(f"'{path}' is a directory") from exc
+    pass
 
 
 def read(

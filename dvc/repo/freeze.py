@@ -16,8 +16,8 @@ def _set(repo: "Repo", target, frozen):
 
 
 def freeze(repo, target):
-    return _set(repo, target, True)
+    pass
 
 
 def unfreeze(repo, target):
-    return _set(repo, target, False)
+    pass

@@ -20,9 +20,7 @@ class DeserializeError(DvcException):
 
 class _ISOEncoder(json.JSONEncoder):
     def default(self, o: object) -> Any:
-        if isinstance(o, datetime):
-            return o.isoformat()
-        return super().default(o)
+        pass
 
 
 @dataclass(frozen=True)
@@ -114,9 +112,7 @@ class SerializableExp:
 
     @property
     def contains_error(self) -> bool:
-        return any(value.get("error") for value in self.params.values()) or any(
-            value.get("error") for value in self.metrics.values()
-        )
+        pass
 
 
 @dataclass(frozen=True)

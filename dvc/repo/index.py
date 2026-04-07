@@ -72,7 +72,7 @@ def collect_files(
         return is_local_fs and scm.is_ignored(path)
 
     def is_dvcfile_and_not_ignored(root: str, file: str) -> bool:
-        return is_valid_filename(file) and not is_ignored(f"{root}{sep}{file}")
+        pass
 
     def is_out_or_ignored(root: str, directory: str) -> bool:
         dir_path = f"{root}{sep}{directory}"
@@ -108,179 +108,23 @@ def collect_files(
 
 
 def _load_data_from_tree(index, prefix, ws, key, tree, hash_name):
-    from dvc_data.index import DataIndexEntry, Meta
-
-    parents = set()
-
-    for okey, ometa, ohi in tree:
-        for key_len in range(1, len(okey)):
-            parents.add((*key, *okey[:key_len]))
-
-        fkey = (*key, *okey)
-        index[(*prefix, ws, *fkey)] = DataIndexEntry(
-            key=fkey,
-            meta=ometa,
-            hash_info=ohi if (ohi and ohi.name == hash_name) else None,
-        )
-
-    for parent in parents:
-        index[(*prefix, ws, *parent)] = DataIndexEntry(
-            key=parent, meta=Meta(isdir=True), loaded=True
-        )
+    pass
 
 
 def _load_data_from_outs(index, prefix, outs):
-    from dvc_data.index import DataIndexEntry, Meta
-
-    parents = set()
-    for out in outs:
-        if not out.use_cache:
-            continue
-
-        ws, key = out.index_key
-
-        for key_len in range(1, len(key)):
-            parents.add((ws, key[:key_len]))
-
-        tree = None
-        if (
-            out.stage.is_import
-            and not out.stage.is_repo_import
-            and not out.stage.is_db_import
-            and out.stage.deps[0].files
-        ):
-            tree = out.stage.deps[0].get_obj()
-        elif out.files:
-            tree = out.get_obj()
-
-        if tree is not None:
-            _load_data_from_tree(index, prefix, ws, key, tree, out.hash_name)
-
-        entry = DataIndexEntry(
-            key=key,
-            meta=out.meta,
-            hash_info=out.hash_info,
-            loaded=None if tree is None else True,
-        )
-
-        if (
-            out.stage.is_import
-            and not out.stage.is_repo_import
-            and not out.stage.is_db_import
-        ):
-            dep = out.stage.deps[0]
-            entry.meta = dep.meta
-            if out.hash_info:
-                entry.hash_info = out.hash_info
-            else:
-                # partial import
-                entry.hash_info = dep.hash_info
-
-        # FIXME PyGTrie-based DataIndex doesn't remove entry.key during
-        # index.add, so we have to set the entry manually here to make
-        # index.view() work correctly.
-        index[(*prefix, ws, *key)] = entry
-
-    for ws, key in parents:
-        index[(*prefix, ws, *key)] = DataIndexEntry(
-            key=key, meta=Meta(isdir=True), loaded=True
-        )
+    pass
 
 
 def _load_storage_from_import(storage_map, key, out):
-    from fsspec.utils import tokenize
-
-    from dvc_data.index import FileStorage
-
-    if out.stage.is_db_import:
-        return
-
-    dep = out.stage.deps[0]
-    if not out.hash_info or dep.fs.version_aware:
-        if dep.meta and dep.meta.isdir:
-            meta_token = dep.hash_info.value
-        else:
-            meta_token = tokenize(dep.meta.to_dict())
-
-        fs_cache = out.repo.cache.fs_cache
-        storage_map.add_cache(
-            FileStorage(
-                key,
-                fs_cache.fs,
-                fs_cache.fs.join(
-                    fs_cache.path,
-                    dep.fs.protocol,
-                    tokenize(dep.fs_path, meta_token),
-                ),
-            )
-        )
-
-    if out.stage.is_repo_import or not out.hash_info or dep.fs.version_aware:
-        storage_map.add_remote(FileStorage(key, dep.fs, dep.fs_path, read_only=True))
+    pass
 
 
 def _load_storage_from_out(storage_map, key, out):
-    from dvc.cachemgr import LEGACY_HASH_NAMES
-    from dvc.config import NoRemoteError
-    from dvc_data.index import FileStorage, ObjectStorage
-
-    if out.cache:
-        storage_map.add_cache(ObjectStorage(key, out.cache))
-
-    try:
-        remote = out.repo.cloud.get_remote(out.remote)
-        if remote.fs.version_aware:
-            storage_map.add_remote(
-                FileStorage(
-                    key=key,
-                    fs=remote.fs,
-                    path=remote.path,
-                    index=remote.index,
-                    prefix=(),
-                    read_only=(not out.can_push),
-                )
-            )
-        else:
-            odb = (
-                remote.legacy_odb if out.hash_name in LEGACY_HASH_NAMES else remote.odb
-            )
-            storage_map.add_remote(
-                ObjectStorage(
-                    key, odb, index=remote.index, read_only=(not out.can_push)
-                )
-            )
-    except NoRemoteError:
-        pass
-
-    if out.stage.is_import:
-        _load_storage_from_import(storage_map, key, out)
+    pass
 
 
 def _build_tree_from_outs(outs):
-    from dvc_data.hashfile.tree import Tree
-
-    tree = Tree()
-    for out in outs:
-        if not out.use_cache:
-            continue
-
-        ws, key = out.index_key
-
-        if not out.stage.is_partial_import:
-            tree.add((ws, *key), out.meta, out.hash_info)
-            continue
-
-        dep = out.stage.deps[0]
-        if not dep.files:
-            tree.add((ws, *key), dep.meta, dep.hash_info)
-            continue
-
-        for okey, ometa, ohi in dep.get_obj():
-            tree.add((ws, *key, *okey), ometa, ohi)
-
-    tree.digest()
-
-    return tree
+    pass
 
 
 class Index:
@@ -307,9 +151,7 @@ class Index:
 
     @cached_property
     def rev(self) -> Optional[str]:
-        if not isinstance(self.repo.fs, LocalFileSystem):
-            return self.repo.get_rev()[:7]
-        return None
+        pass
 
     def __repr__(self) -> str:
         rev = self.rev or "workspace"
@@ -391,21 +233,15 @@ class Index:
 
     @cached_property
     def outs_trie(self) -> "Trie":
-        from dvc.repo.trie import build_outs_trie
-
-        return build_outs_trie(self.stages)
+        pass
 
     @cached_property
     def outs_graph(self) -> "DiGraph":
-        from dvc.repo.graph import build_outs_graph
-
-        return build_outs_graph(self.graph, self.outs_trie)
+        pass
 
     @cached_property
     def graph(self) -> "DiGraph":
-        from dvc.repo.graph import build_graph
-
-        return build_graph(self.stages, self.outs_trie)
+        pass
 
     def check_graph(self) -> None:
         if not getattr(self.repo, "_skip_graph_checks", False):
@@ -413,182 +249,59 @@ class Index:
 
     @property
     def params(self) -> Iterator["ParamsDependency"]:
-        from dvc.dependency import ParamsDependency
-
-        for dep in self.deps:
-            if isinstance(dep, ParamsDependency):
-                yield dep
+        pass
 
     @property
     def outs(self) -> Iterator["Output"]:
-        for stage in self.stages:
-            yield from stage.outs
+        pass
 
     @cached_property
     def out_data_keys(self) -> dict[str, set["DataIndexKey"]]:
-        by_workspace: dict[str, set[DataIndexKey]] = defaultdict(set)
-
-        by_workspace["repo"] = set()
-        by_workspace["local"] = set()
-
-        for out in self.outs:
-            if not out.use_cache:
-                continue
-
-            ws, key = out.index_key
-            by_workspace[ws].add(key)
-
-        return dict(by_workspace)
+        pass
 
     @property
     def decorated_outs(self) -> Iterator["Output"]:
-        for output in self.outs:
-            if output.is_decorated:
-                yield output
+        pass
 
     @property
     def metrics(self) -> Iterator["Output"]:
-        for output in self.outs:
-            if output.is_metric:
-                yield output
+        pass
 
     @property
     def plots(self) -> Iterator["Output"]:
-        for output in self.outs:
-            if output.is_plot:
-                yield output
+        pass
 
     @property
     def deps(self) -> Iterator["Dependency"]:
-        for stage in self.stages:
-            yield from stage.deps
+        pass
 
     @cached_property
     def _plot_sources(self) -> list[str]:
-        from dvc.repo.plots import _collect_pipeline_files
-
-        sources: list[str] = []
-        for data in _collect_pipeline_files(self.repo, [], {}).values():
-            for plot_id, props in data.get("data", {}).items():
-                if isinstance(props.get("y"), dict):
-                    sources.extend(props["y"])
-                    if isinstance(props.get("x"), dict):
-                        sources.extend(props["x"])
-                else:
-                    sources.append(plot_id)
-        return sources
+        pass
 
     @cached_property
     def data_keys(self) -> dict[str, set["DataIndexKey"]]:
-        by_workspace: dict[str, set[DataIndexKey]] = defaultdict(set)
-
-        by_workspace["repo"] = set()
-        by_workspace["local"] = set()
-
-        for out in self.outs:
-            if not out.use_cache:
-                continue
-
-            workspace, key = out.index_key
-            by_workspace[workspace].add(key)
-
-        return dict(by_workspace)
+        pass
 
     @cached_property
     def metric_keys(self) -> dict[str, set["DataIndexKey"]]:
-        from .metrics.show import _collect_top_level_metrics
-
-        by_workspace: dict[str, set[DataIndexKey]] = defaultdict(set)
-
-        by_workspace["repo"] = set()
-
-        for out in self.outs:
-            if not out.metric:
-                continue
-
-            workspace, key = out.index_key
-            by_workspace[workspace].add(key)
-
-        for path in _collect_top_level_metrics(self.repo):
-            key = self.repo.fs.relparts(path, self.repo.root_dir)
-            by_workspace["repo"].add(key)
-
-        return dict(by_workspace)
+        pass
 
     @cached_property
     def param_keys(self) -> dict[str, set["DataIndexKey"]]:
-        from .params.show import _collect_top_level_params
-
-        by_workspace: dict[str, set[DataIndexKey]] = defaultdict(set)
-        by_workspace["repo"] = set()
-
-        param_paths = _collect_top_level_params(self.repo)
-        default_file: str = ParamsDependency.DEFAULT_PARAMS_FILE
-        if self.repo.fs.exists(f"{self.repo.fs.root_marker}{default_file}"):
-            param_paths = chain(param_paths, [default_file])
-
-        for path in param_paths:
-            key = self.repo.fs.relparts(path, self.repo.root_dir)
-            by_workspace["repo"].add(key)
-
-        return dict(by_workspace)
+        pass
 
     @cached_property
     def plot_keys(self) -> dict[str, set["DataIndexKey"]]:
-        by_workspace: dict[str, set[DataIndexKey]] = defaultdict(set)
-
-        by_workspace["repo"] = set()
-
-        for out in self.outs:
-            if not out.plot:
-                continue
-
-            workspace, key = out.index_key
-            by_workspace[workspace].add(key)
-
-        for path in self._plot_sources:
-            key = self.repo.fs.parts(path)
-            by_workspace["repo"].add(key)
-
-        return dict(by_workspace)
+        pass
 
     @cached_property
     def data_tree(self):
-        return _build_tree_from_outs(self.outs)
+        pass
 
     @cached_property
     def data(self) -> "dict[str, DataIndex]":
-        prefix: DataIndexKey
-        loaded = False
-
-        index = self.repo.data_index
-        prefix = ("tree", self.data_tree.hash_info.value)
-        if index.has_node(prefix):
-            loaded = True
-
-        if not loaded:
-            _load_data_from_outs(index, prefix, self.outs)
-            index.commit()
-
-        by_workspace = {}
-        by_workspace["repo"] = index.view((*prefix, "repo"))
-        by_workspace["local"] = index.view((*prefix, "local"))
-
-        for out in self.outs:
-            if not out.use_cache:
-                continue
-
-            if not out.is_in_repo:
-                continue
-
-            ws, key = out.index_key
-            if ws not in by_workspace:
-                by_workspace[ws] = index.view((*prefix, ws))
-
-            data_index = by_workspace[ws]
-            _load_storage_from_out(data_index.storage_map, key, out)
-
-        return by_workspace
+        pass
 
     @staticmethod
     def _hash_targets(targets: Iterable[Optional[str]], **kwargs: Any) -> int:
@@ -738,12 +451,11 @@ class IndexView:
 
     @property
     def repo(self) -> "Repo":
-        return self._index.repo
+        pass
 
     @property
     def deps(self) -> Iterator["Dependency"]:
-        for stage in self.stages:
-            yield from stage.deps
+        pass
 
     @property
     def index(self) -> "Index":
@@ -751,87 +463,31 @@ class IndexView:
 
     @property
     def _filtered_outs(self) -> Iterator[tuple["Output", Optional[str]]]:
-        for stage, filter_info in self._stage_infos:
-            for out in stage.filter_outs(filter_info):
-                if not self._outs_filter or self._outs_filter(out):
-                    yield out, filter_info
+        pass
 
     @property
     def outs(self) -> Iterator["Output"]:
-        yield from {out for (out, _) in self._filtered_outs}
+        pass
 
     @cached_property
     def out_data_keys(self) -> dict[str, set["DataIndexKey"]]:
-        by_workspace: dict[str, set[DataIndexKey]] = defaultdict(set)
-
-        by_workspace["repo"] = set()
-        by_workspace["local"] = set()
-
-        for out in self.outs:
-            if not out.use_cache:
-                continue
-
-            ws, key = out.index_key
-            by_workspace[ws].add(key)
-
-        return dict(by_workspace)
+        pass
 
     @cached_property
     def _data_prefixes(self) -> dict[str, "_DataPrefixes"]:
-        prefixes: dict[str, _DataPrefixes] = defaultdict(
-            lambda: _DataPrefixes(set(), set())
-        )
-        for out, filter_info in self._filtered_outs:
-            if not out.use_cache:
-                continue
-            workspace, key = out.index_key
-            if filter_info and out.fs.isin(filter_info, out.fs_path):
-                key = key + out.fs.relparts(filter_info, out.fs_path)
-            entry = self._index.data[workspace].get(key)
-            if entry and entry.meta and entry.meta.isdir:
-                prefixes[workspace].recursive.add(key)
-            prefixes[workspace].explicit.update(key[:i] for i in range(len(key), 0, -1))
-        return prefixes
+        pass
 
     @cached_property
     def data_keys(self) -> dict[str, set["DataIndexKey"]]:
-        ret: dict[str, set[DataIndexKey]] = defaultdict(set)
-
-        for out, filter_info in self._filtered_outs:
-            if not out.use_cache:
-                continue
-
-            workspace, key = out.index_key
-            if filter_info and out.fs.isin(filter_info, out.fs_path):
-                key = key + out.fs.relparts(filter_info, out.fs_path)
-            ret[workspace].add(key)
-
-        return dict(ret)
+        pass
 
     @cached_property
     def data_tree(self):
-        return _build_tree_from_outs(self.outs)
+        pass
 
     @cached_property
     def data(self) -> dict[str, Union["DataIndex", "DataIndexView"]]:
-        from dvc_data.index import DataIndex, view
-
-        def key_filter(workspace: str, key: "DataIndexKey"):
-            try:
-                prefixes = self._data_prefixes[workspace]
-                return key in prefixes.explicit or any(
-                    key[: len(prefix)] == prefix for prefix in prefixes.recursive
-                )
-            except KeyError:
-                return False
-
-        data: dict[str, Union[DataIndex, DataIndexView]] = {}
-        for workspace, data_index in self._index.data.items():
-            if self.stages:
-                data[workspace] = view(data_index, partial(key_filter, workspace))
-            else:
-                data[workspace] = DataIndex()
-        return data
+        pass
 
 
 def build_data_index(  # noqa: C901, PLR0912

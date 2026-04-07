@@ -43,14 +43,7 @@ def name_is_compatible(name: str) -> bool:
     Only needed by DVCLive per treeverse/dvclive#715
     Will be removed in future release.
     """
-    from gto.constants import assert_name_is_valid
-    from gto.exceptions import ValidationError
-
-    try:
-        assert_name_is_valid(name)
-        return True
-    except ValidationError:
-        return False
+    pass
 
 
 def check_for_nested_dvc_repo(dvcfile: Path):

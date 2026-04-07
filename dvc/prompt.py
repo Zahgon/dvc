@@ -53,5 +53,4 @@ def password(statement: str) -> str:
     Returns:
         str: password entered by the user.
     """
-    logger.info("%s: ", statement)
-    return getpass("")
+    pass

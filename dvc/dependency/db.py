@@ -46,7 +46,7 @@ class AbstractDependency(Dependency):
 
     @property
     def is_in_repo(self):
-        return False
+        pass
 
 
 class DbDependency(AbstractDependency):
@@ -71,7 +71,7 @@ class DbDependency(AbstractDependency):
 
     @property
     def sql(self) -> Optional[str]:
-        return self.db_info.get(self.PARAM_QUERY) or self.db_info.get(self.PARAM_TABLE)
+        pass
 
     def __repr__(self):
         return "{}: {}".format(

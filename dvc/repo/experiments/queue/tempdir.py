@@ -36,18 +36,15 @@ class TempDirQueue(WorkspaceQueue):
 
     @cached_property
     def _standalone_tmp_dir(self) -> str:
-        assert self.repo.tmp_dir is not None
-        return os.path.join(self.repo.tmp_dir, _STANDALONE_TMP_DIR)
+        pass
 
     @cached_property
     def pid_dir(self) -> str:
-        return os.path.join(self._standalone_tmp_dir, EXEC_PID_DIR)
+        pass
 
     @cached_property
     def proc(self) -> "ProcessManager":
-        from dvc_task.proc.manager import ProcessManager
-
-        return ProcessManager(self.pid_dir)
+        pass
 
     def get(self) -> QueueGetResult:
         revs = self.stash.stash_revs
